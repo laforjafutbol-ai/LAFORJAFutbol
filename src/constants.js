@@ -65,9 +65,9 @@ export const DAY_SCHEDULE = {
 
 // ── PACKAGES ──────────────────────────────────────────────
 export const PACKAGES = [
-  {id:"single", name:"Single Session", sessions:1, price:45,  rate:45,  save:0,   desc:"Try it out. No commitment."},
-  {id:"month1", name:"4 Sessions",     sessions:4, price:160, rate:40,  save:20,  desc:"One session per week for a month."},
-  {id:"month2", name:"8 Sessions",     sessions:8, price:300, rate:37.5,save:60,  desc:"Two months of sessions. Commit to the process."},
+  {id:"single", name:"Single Session", sessions:1, price:45,  rate:"$45/session", save:null,     highlight:false, desc:"Try it out. No commitment."},
+  {id:"month1", name:"4 Sessions",     sessions:4, price:160, rate:"$40/session", save:"Save $20", highlight:false, desc:"One session per week for a month."},
+  {id:"month2", name:"8 Sessions",     sessions:8, price:300, rate:"$37.50/session",save:"Save $60",highlight:true,  desc:"Two months of sessions. Commit to the process."},
 ];
 
 export const AGE_COLORS = {
