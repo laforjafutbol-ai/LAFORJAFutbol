@@ -10,8 +10,8 @@ export const BRAND = { name:"La Forja", coach:"Carlos Cepeda", venmo:"carlos-cep
 export const STRIPE_ENABLED = true;
 export const SITE_READY = true;
 export const MAX_PLAYERS = 5;
-export const PRICE_GROUP = 40;
-export const PRICE_1ON1 = 65;
+export const PRICE_GROUP = 45;
+export const PRICE_1ON1 = 75;
 
 export const POSITIONS = [
   { id:"CB",label:"CB",full:"Center Back" },{ id:"RB",label:"RB",full:"Right Back" },
@@ -33,25 +33,41 @@ export const C = {
 export const D = { display:"'Cormorant Garamond',Georgia,serif", body:"'Montserrat',sans-serif" };
 
 // ── SCHEDULE ──────────────────────────────────────────────
-export const COACH_DAYS = [5]; // Friday only
+export const COACH_DAYS = [1, 2, 4, 5]; // Mon, Tue, Thu, Fri
 export const PRIVATE_DAYS = [];
-export const DAY_ABBR = {5:"FRI"};
+export const DAY_ABBR = { 1:"MON", 2:"TUE", 4:"THU", 5:"FRI" };
 export const DAY_SCHEDULE = {
-  5:{
-    skill:"The Furnace", skillDesc:"Ball mastery · 1v1 dominance · Decision making under pressure", skillIcon:"🔥",
-    dayLabel:"Friday",
+  1:{ skill:"The Furnace", skillDesc:"Ball mastery · 1v1 dominance · Decision making under pressure", skillIcon:"🔥", dayLabel:"Monday",
     sessions:[
-      {id:"s1",label:"Little Forja",   time:"4:00 PM – 5:15 PM", ageGroup:"U9–U11", ageTag:"u9-u11", minAge:6,  maxAge:11, maxPlayers:5, ageDesc:"Ages 6–11"},
-      {id:"s2",label:"The Furnace",    time:"5:30 PM – 6:45 PM", ageGroup:"U12+",   ageTag:"u12+",   minAge:12, maxAge:99, maxPlayers:5, ageDesc:"Ages 12 & up"},
+      { id:"s1", label:"Little Forja", time:"3:00 PM – 4:15 PM", ageGroup:"U9–U11", ageTag:"u9-u11", minAge:6,  maxAge:11, maxPlayers:5, ageDesc:"Ages 6–11 · Homeschool-friendly" },
+      { id:"s2", label:"The Furnace",  time:"4:30 PM – 5:45 PM", ageGroup:"U9+",   ageTag:"u9+",    minAge:6,  maxAge:99, maxPlayers:5, ageDesc:"Ages 6 & up" },
+    ],
+  },
+  2:{ skill:"The Furnace", skillDesc:"Ball mastery · 1v1 dominance · Decision making under pressure", skillIcon:"🔥", dayLabel:"Tuesday",
+    sessions:[
+      { id:"s1", label:"Little Forja", time:"3:00 PM – 4:15 PM", ageGroup:"U9–U11", ageTag:"u9-u11", minAge:6,  maxAge:11, maxPlayers:5, ageDesc:"Ages 6–11 · Homeschool-friendly" },
+      { id:"s2", label:"The Furnace",  time:"4:30 PM – 5:45 PM", ageGroup:"U9+",   ageTag:"u9+",    minAge:6,  maxAge:99, maxPlayers:5, ageDesc:"Ages 6 & up" },
+    ],
+  },
+  4:{ skill:"The Furnace", skillDesc:"Ball mastery · 1v1 dominance · Decision making under pressure", skillIcon:"🔥", dayLabel:"Thursday",
+    sessions:[
+      { id:"s1", label:"Little Forja", time:"3:00 PM – 4:15 PM", ageGroup:"U9–U11", ageTag:"u9-u11", minAge:6,  maxAge:11, maxPlayers:5, ageDesc:"Ages 6–11 · Homeschool-friendly" },
+      { id:"s2", label:"The Furnace",  time:"4:30 PM – 5:45 PM", ageGroup:"U9+",   ageTag:"u9+",    minAge:6,  maxAge:99, maxPlayers:5, ageDesc:"Ages 6 & up" },
+    ],
+  },
+  5:{ skill:"The Furnace", skillDesc:"Ball mastery · 1v1 dominance · Decision making under pressure", skillIcon:"🔥", dayLabel:"Friday",
+    sessions:[
+      { id:"s1", label:"Little Forja", time:"3:00 PM – 4:15 PM", ageGroup:"U9–U11", ageTag:"u9-u11", minAge:6,  maxAge:11, maxPlayers:5, ageDesc:"Ages 6–11 · Homeschool-friendly" },
+      { id:"s2", label:"The Furnace",  time:"4:30 PM – 5:45 PM", ageGroup:"U9+",   ageTag:"u9+",    minAge:6,  maxAge:99, maxPlayers:5, ageDesc:"Ages 6 & up" },
     ],
   },
 };
 
 // ── PACKAGES ──────────────────────────────────────────────
 export const PACKAGES = [
-  {id:"single", name:"Single Session", sessions:1,  price:40,  rate:40,  save:0,   desc:"Try it out. No commitment."},
-  {id:"month1", name:"4 Sessions",     sessions:4,  price:140, rate:35,  save:20,  desc:"One Friday per week for a month."},
-  {id:"month2", name:"8 Sessions",     sessions:8,  price:260, rate:32,  save:60,  desc:"Two months of Fridays. Commit to the process."},
+  {id:"single", name:"Single Session", sessions:1, price:45,  rate:45,  save:0,   desc:"Try it out. No commitment."},
+  {id:"month1", name:"4 Sessions",     sessions:4, price:160, rate:40,  save:20,  desc:"One session per week for a month."},
+  {id:"month2", name:"8 Sessions",     sessions:8, price:300, rate:37.5,save:60,  desc:"Two months of sessions. Commit to the process."},
 ];
 
 export const AGE_COLORS = {
