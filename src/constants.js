@@ -39,26 +39,26 @@ export const DAY_ABBR = { 1:"MON", 2:"TUE", 4:"THU", 5:"FRI" };
 export const DAY_SCHEDULE = {
   1:{ skill:"The Furnace", skillDesc:"Ball mastery · 1v1 dominance · Decision making under pressure", skillIcon:"🔥", dayLabel:"Monday",
     sessions:[
-      { id:"s1", label:"Little Forja", time:"3:00 PM – 4:15 PM", ageGroup:"U9–U11", ageTag:"u9-u11", minAge:6,  maxAge:11, maxPlayers:5, ageDesc:"Ages 6–11 · Homeschool-friendly" },
-      { id:"s2", label:"The Furnace",  time:"4:30 PM – 5:45 PM", ageGroup:"U9+",   ageTag:"u9+",    minAge:6,  maxAge:99, maxPlayers:5, ageDesc:"Ages 6 & up" },
+      { id:"s1", label:"The Furnace", time:"3:00 PM – 4:15 PM", ageGroup:"U9+", ageTag:"u9+", minAge:6, maxAge:99, maxPlayers:5, ageDesc:"Ages 6 & up" },
+      { id:"s2", label:"The Furnace", time:"4:30 PM – 5:45 PM", ageGroup:"U9+", ageTag:"u9+", minAge:6, maxAge:99, maxPlayers:5, ageDesc:"Ages 6 & up" },
     ],
   },
   2:{ skill:"The Furnace", skillDesc:"Ball mastery · 1v1 dominance · Decision making under pressure", skillIcon:"🔥", dayLabel:"Tuesday",
     sessions:[
-      { id:"s1", label:"Little Forja", time:"3:00 PM – 4:15 PM", ageGroup:"U9–U11", ageTag:"u9-u11", minAge:6,  maxAge:11, maxPlayers:5, ageDesc:"Ages 6–11 · Homeschool-friendly" },
-      { id:"s2", label:"The Furnace",  time:"4:30 PM – 5:45 PM", ageGroup:"U9+",   ageTag:"u9+",    minAge:6,  maxAge:99, maxPlayers:5, ageDesc:"Ages 6 & up" },
+      { id:"s1", label:"The Furnace", time:"3:00 PM – 4:15 PM", ageGroup:"U9+", ageTag:"u9+", minAge:6, maxAge:99, maxPlayers:5, ageDesc:"Ages 6 & up" },
+      { id:"s2", label:"The Furnace", time:"4:30 PM – 5:45 PM", ageGroup:"U9+", ageTag:"u9+", minAge:6, maxAge:99, maxPlayers:5, ageDesc:"Ages 6 & up" },
     ],
   },
   4:{ skill:"The Furnace", skillDesc:"Ball mastery · 1v1 dominance · Decision making under pressure", skillIcon:"🔥", dayLabel:"Thursday",
     sessions:[
-      { id:"s1", label:"Little Forja", time:"3:00 PM – 4:15 PM", ageGroup:"U9–U11", ageTag:"u9-u11", minAge:6,  maxAge:11, maxPlayers:5, ageDesc:"Ages 6–11 · Homeschool-friendly" },
-      { id:"s2", label:"The Furnace",  time:"4:30 PM – 5:45 PM", ageGroup:"U9+",   ageTag:"u9+",    minAge:6,  maxAge:99, maxPlayers:5, ageDesc:"Ages 6 & up" },
+      { id:"s1", label:"The Furnace", time:"3:00 PM – 4:15 PM", ageGroup:"U9+", ageTag:"u9+", minAge:6, maxAge:99, maxPlayers:5, ageDesc:"Ages 6 & up" },
+      { id:"s2", label:"The Furnace", time:"4:30 PM – 5:45 PM", ageGroup:"U9+", ageTag:"u9+", minAge:6, maxAge:99, maxPlayers:5, ageDesc:"Ages 6 & up" },
     ],
   },
   5:{ skill:"The Furnace", skillDesc:"Ball mastery · 1v1 dominance · Decision making under pressure", skillIcon:"🔥", dayLabel:"Friday",
     sessions:[
-      { id:"s1", label:"Little Forja", time:"3:00 PM – 4:15 PM", ageGroup:"U9–U11", ageTag:"u9-u11", minAge:6,  maxAge:11, maxPlayers:5, ageDesc:"Ages 6–11 · Homeschool-friendly" },
-      { id:"s2", label:"The Furnace",  time:"4:30 PM – 5:45 PM", ageGroup:"U9+",   ageTag:"u9+",    minAge:6,  maxAge:99, maxPlayers:5, ageDesc:"Ages 6 & up" },
+      { id:"s1", label:"The Furnace", time:"3:00 PM – 4:15 PM", ageGroup:"U9+", ageTag:"u9+", minAge:6, maxAge:99, maxPlayers:5, ageDesc:"Ages 6 & up" },
+      { id:"s2", label:"The Furnace", time:"4:30 PM – 5:45 PM", ageGroup:"U9+", ageTag:"u9+", minAge:6, maxAge:99, maxPlayers:5, ageDesc:"Ages 6 & up" },
     ],
   },
 };
