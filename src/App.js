@@ -301,8 +301,8 @@ function HomePage({setPage,user}){
               <div>
                 <div style={{fontSize:18,color:C.white,fontFamily:D.display,fontWeight:600,marginBottom:2}}>The Furnace</div>
                 <div style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:2}}>
-                  <span style={{fontSize:8,letterSpacing:1,color:"#4a9eff",textTransform:"uppercase",fontFamily:D.body,background:"#0d1520",border:"1px solid #4a9eff33",borderRadius:4,padding:"2px 7px"}}>U9–U11 · 4:00–5:15 PM</span>
-                  <span style={{fontSize:8,letterSpacing:1,color:C.red,textTransform:"uppercase",fontFamily:D.body,background:C.redDark,border:`1px solid ${C.red}33`,borderRadius:4,padding:"2px 7px"}}>U12+ · 5:30–6:45 PM</span>
+                  <span style={{fontSize:8,letterSpacing:1,color:"#4a9eff",textTransform:"uppercase",fontFamily:D.body,background:"#0d1520",border:"1px solid #4a9eff33",borderRadius:4,padding:"2px 7px"}}>Little Forja · U9–U11 · 3:00–4:15 PM</span>
+                  <span style={{fontSize:8,letterSpacing:1,color:C.red,textTransform:"uppercase",fontFamily:D.body,background:C.redDark,border:`1px solid ${C.red}33`,borderRadius:4,padding:"2px 7px"}}>The Furnace · U9+ · 4:30–5:45 PM</span>
                 </div>
               </div>
             </div>
@@ -369,7 +369,7 @@ function HomePage({setPage,user}){
           {[
             {val:5,label:"Max Players",sub:"small group, real reps"},
             {val:`$${PRICE_GROUP}`,label:"Per Session",sub:"no contracts"},
-            {val:"U9+",label:"Age Requirement",sub:"All ages · Fridays only"},
+            {val:"U9+",label:"Age Requirement",sub:"U9+ · Mon · Tue · Thu · Fri"},
           ].map(s=>(
             <div key={s.label} style={{background:`linear-gradient(160deg,#130f0a,#0d0a06)`,border:`1px solid #271a0c`,borderRadius:14,padding:"24px 18px",textAlign:"center",boxShadow:`inset 0 1px 0 rgba(255,160,80,0.04)`}}>
               <div style={{fontSize:"clamp(24px,6vw,36px)",fontWeight:700,color:C.white,marginBottom:4,fontFamily:D.display}}>{s.val}</div>
@@ -424,7 +424,7 @@ function HomePage({setPage,user}){
           </div>
           <div style={{display:"grid",gap:8,maxWidth:680,margin:"0 auto",padding:"0 4px"}}>
             {[
-              {q:"What age can my player train?",a:"U9 and up. Sessions run Fridays at two times — 4:00–5:15 PM and 5:30–6:45 PM at Bayview Park. Groups are capped at 5 players so every player gets individual attention."},
+              {q:"What age can my player train?",a:"U9 and up. Sessions run Monday, Tuesday, Thursday, and Friday at two times — Little Forja 3:00–4:15 PM (U9–U11) and The Furnace 4:30–5:45 PM (U9+) at Bayview Park. Groups are capped at 5 players so every player gets individual attention."},
               {q:"What if it rains?",a:"Light rain we train. Lightning or severe weather we reschedule at no charge."},
               {q:"Is this a fitness or conditioning program?",a:"No. La Forja is purely technical training — ball work, decision making, and game situations. If your player needs fitness training this is not the right program. If they need to be better on the ball, this is exactly where they should be."},
               {q:"Can I reschedule?",a:"Yes — log into your account and reschedule directly to any open slot that matches your age group. No approval needed."},
@@ -444,7 +444,7 @@ function HomePage({setPage,user}){
           <div style={{flex:1}}>
             <div style={{fontSize:8,letterSpacing:4,color:C.textDim,textTransform:"uppercase",marginBottom:4,fontFamily:D.body}}>Location</div>
             <div style={{fontSize:17,color:C.white,fontFamily:D.display,fontWeight:600,marginBottom:4}}>Bayview Park · James Island, SC</div>
-            <div style={{fontSize:11,color:C.textDim,fontFamily:D.body}}>Fridays · 4:00–5:15 PM & 5:30–6:45 PM · U9 and up · Bayview Park, James Island.</div>
+            <div style={{fontSize:11,color:C.textDim,fontFamily:D.body}}>Mon · Tue · Thu · Fri · Little Forja 3:00–4:15 PM · The Furnace 4:30–5:45 PM · Bayview Park, James Island.</div>
           </div>
           <a href="https://maps.google.com/?q=Bayview+Park+James+Island+SC" target="_blank" rel="noopener noreferrer" style={{background:"transparent",border:`1px solid ${C.silver}33`,color:C.silver,borderRadius:8,padding:"10px 18px",fontSize:9,letterSpacing:2,textTransform:"uppercase",cursor:"pointer",fontFamily:D.body,textDecoration:"none"}}>Directions →</a>
         </div>
@@ -869,7 +869,7 @@ function BookPage({spotsLeft,addBooking,bookings,isBlocked,user,setPage}){
             </div>
           )}
 
-          <FL>{isPackage?`Pick Your ${needed} Fridays — tap a time slot on each date`:"Available Fridays — tap a time slot"}</FL>
+          <FL>{isPackage?`Pick Your ${needed} Sessions — tap a time slot on each date`:"Available Sessions — tap a time slot"}</FL>
           <div style={{display:"grid",gap:8}}>
             {allDates.map((d,i)=>{
               const dk=dKey(d);
@@ -1090,7 +1090,7 @@ function Footer({setPage}){
               <Crest size={28}/>
               <div style={{fontSize:13,letterSpacing:2,color:C.white,fontFamily:D.display,fontWeight:600}}>La Forja Futbol</div>
             </div>
-            <div style={{fontSize:9,color:C.textDim,fontFamily:D.body,lineHeight:1.7}}>James Island · Charleston SC<br/>Fridays · U9+ · 4:00–5:15 PM & 5:30–6:45 PM</div>
+            <div style={{fontSize:9,color:C.textDim,fontFamily:D.body,lineHeight:1.7}}>James Island · Charleston SC<br/>Mon · Tue · Thu · Fri · U9+ · 3:00–4:15 & 4:30–5:45 PM</div>
           </div>
           <div style={{display:"flex",gap:24,flexWrap:"wrap"}}>
             <div>
