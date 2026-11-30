@@ -783,11 +783,7 @@ function BookPage({spotsLeft,addBooking,bookings,isBlocked,user,setPage}){
         <div>
           <p style={{fontSize:13,color:C.textMid,fontFamily:D.body,lineHeight:1.9,marginBottom:28}}>Choose how you want to train. Single session to try it out, or lock in a package for a better rate.</p>
           <div style={{display:"grid",gap:12,marginBottom:24}}>
-            {[
-              {id:"single",name:"Single Session",price:40,rate:"$40/session",sessions:1,desc:"Try it out. No commitment.",highlight:false},
-              {id:"month4",name:"4 Sessions",price:140,rate:"$35/session",sessions:4,save:"Save $20",desc:"One Friday per week for a month.",highlight:false},
-              {id:"month8",name:"8 Sessions",price:260,rate:"$32/session",sessions:8,save:"Save $60",desc:"Two months of Fridays. Commit to the process.",highlight:true},
-            ].map((p,i)=>(
+            {PACKAGES.map((p,i)=>(
               <div key={i} style={{background:p.highlight?"linear-gradient(135deg,#1a1618,#141416)":C.card,border:p.highlight?`1px solid ${C.silver}44`:`1px solid ${C.cardBorder}`,borderRadius:14,padding:"16px 18px",position:"relative",display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,flexWrap:"wrap"}}>
                 {p.highlight&&<div style={{position:"absolute",top:-9,left:20,background:`linear-gradient(135deg,${C.silver},${C.silverDim})`,color:"#0a0a0a",fontSize:7,letterSpacing:2,fontWeight:700,textTransform:"uppercase",fontFamily:D.body,padding:"2px 10px",borderRadius:8}}>Best Value</div>}
                 <div style={{flex:1}}>
