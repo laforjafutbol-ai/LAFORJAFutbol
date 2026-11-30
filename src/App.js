@@ -301,7 +301,7 @@ function HomePage({setPage,user}){
               <div>
                 <div style={{fontSize:18,color:C.white,fontFamily:D.display,fontWeight:600,marginBottom:2}}>The Furnace</div>
                 <div style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:2}}>
-                  <span style={{fontSize:8,letterSpacing:1,color:"#4a9eff",textTransform:"uppercase",fontFamily:D.body,background:"#0d1520",border:"1px solid #4a9eff33",borderRadius:4,padding:"2px 7px"}}>Little Forja · U9–U11 · 3:00–4:15 PM</span>
+                  <span style={{fontSize:8,letterSpacing:1,color:C.red,textTransform:"uppercase",fontFamily:D.body,background:C.redDark,border:`1px solid ${C.red}33`,borderRadius:4,padding:"2px 7px"}}>The Furnace · U9+ · 3:00–4:15 PM</span>
                   <span style={{fontSize:8,letterSpacing:1,color:C.red,textTransform:"uppercase",fontFamily:D.body,background:C.redDark,border:`1px solid ${C.red}33`,borderRadius:4,padding:"2px 7px"}}>The Furnace · U9+ · 4:30–5:45 PM</span>
                 </div>
               </div>
