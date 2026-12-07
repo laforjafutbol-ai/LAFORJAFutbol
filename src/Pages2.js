@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { db, auth, googleProvider } from "./firebase";
 import { collection, onSnapshot, addDoc, updateDoc, deleteDoc, doc, query, where } from "firebase/firestore";
 import { onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signInWithPopup, signOut, updateProfile, sendPasswordResetEmail } from "firebase/auth";
-import { C, D, BRAND, MAX_PLAYERS, PRICE_GROUP, POSITIONS, DAY_SCHEDULE, PRIVATE_SCHEDULE, COACH_DAYS, dKey, fmtDate, getDates, getPrivateDates, callEmailAPI, IS, SH, FL, SC, AB, GB } from "./constants";
+import { C, D, BRAND, MAX_PLAYERS, PRICE_GROUP, POSITIONS, DAY_SCHEDULE, PRIVATE_SCHEDULE, COACH_DAYS, dKey, fmtDate, getDates, getPrivateDates, callEmailAPI, resolveTime, IS, SH, FL, SC, AB, GB } from "./constants";
 
 // ── AUTH PAGE ─────────────────────────────────────────────
 export function AuthPage({setPage,authChecked,user}){
@@ -198,8 +198,8 @@ export function AccountPage({setPage,user,authChecked,bookings,inquiries,getDate
   const myBookings  = (bookings||[]).filter(b=>b.userId===user.uid||(b.email&&b.email.toLowerCase()===email.toLowerCase()));
   const myInquiries = (inquiries||[]).filter(i=>i.userId===user.uid||(i.email&&i.email.toLowerCase()===email.toLowerCase()));
   const allSessions = [
-    ...myBookings.filter(b=>b.status!=="cancelled"&&b.status!=="removed").map(b=>({...b,type:"group",_coll:"bookings",_time:b.sessTime})),
-    ...myInquiries.filter(i=>i.status!=="cancelled"&&i.status!=="removed").map(i=>({...i,type:"1on1",_coll:"inquiries",_time:i.slotTime})),
+    ...myBookings.filter(b=>b.status!=="cancelled"&&b.status!=="removed").map(b=>({...b,type:"group",_coll:"bookings",_time:resolveTime(b.sessId,b.sessTime)})),
+    ...myInquiries.filter(i=>i.status!=="cancelled"&&i.status!=="removed").map(i=>({...i,type:"1on1",_coll:"inquiries",_time:resolveTime(i.sessId,i.slotTime)})),
   ].sort((a,b)=>a.dateKey?.localeCompare(b.dateKey)||0);
 
   const todayKey = dKey(new Date());
