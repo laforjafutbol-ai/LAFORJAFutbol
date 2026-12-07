@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { db, auth, googleProvider } from "./firebase";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 import { collection, onSnapshot, addDoc, updateDoc, deleteDoc, doc, query, where, orderBy } from "firebase/firestore";
-import { C, D, BRAND, MAX_PLAYERS, PRICE_GROUP, PRICE_1ON1, PACKAGES, PRIVATE_PACKAGES, POSITIONS, DAY_SCHEDULE, PRIVATE_SCHEDULE, AGE_COLORS, SKILL_COLORS, DAY_ABBR, COACH_DAYS, PRIVATE_DAYS, STRIPE_ENABLED, SITE_READY, dKey, fmtDate, getDates, getPrivateDates, callEmailAPI, sendReminderEmail, Crest, SH, SC, FL, AB, GB, NB, IS, GStyles, sessMax } from "./constants";
+import { C, D, BRAND, MAX_PLAYERS, PRICE_GROUP, PRICE_1ON1, PACKAGES, PRIVATE_PACKAGES, POSITIONS, DAY_SCHEDULE, PRIVATE_SCHEDULE, AGE_COLORS, SKILL_COLORS, DAY_ABBR, COACH_DAYS, PRIVATE_DAYS, STRIPE_ENABLED, SITE_READY, dKey, fmtDate, getDates, getPrivateDates, callEmailAPI, sendReminderEmail, resolveTime, Crest, SH, SC, FL, AB, GB, NB, IS, GStyles, sessMax } from "./constants";
 import { Dashboard } from "./Pages1";
 import { AuthPage, AccountPage, SessionsPage, AboutPage, ContactPage, PackagesPage } from "./Pages2";
 import { PrivacyPage } from "./Pages3";
@@ -94,7 +94,7 @@ export default function App(){
     const list = coll==="bookings"?bookings:inquiries;
     const b = list.find(x=>x.id===id);
     await updateDoc(doc(db,coll,id),{status:"confirmed"});
-    if(b?.email) callEmailAPI({...b,sessTime:b.sessTime||b.slotTime},"group");
+    if(b?.email) callEmailAPI({...b,sessTime:resolveTime(b.sessId,b.sessTime||b.slotTime)},"group");
   }
   async function removeBooking(id,coll="bookings"){
     await updateDoc(doc(db,coll,id),{status:"cancelled"});
