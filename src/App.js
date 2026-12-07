@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { db, auth, googleProvider } from "./firebase";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 import { collection, onSnapshot, addDoc, updateDoc, deleteDoc, doc, query, where, orderBy } from "firebase/firestore";
-import { C, D, BRAND, MAX_PLAYERS, PRICE_GROUP, PRICE_1ON1, PACKAGES, POSITIONS, DAY_SCHEDULE, AGE_COLORS, SKILL_COLORS, DAY_ABBR, COACH_DAYS, PRIVATE_DAYS, STRIPE_ENABLED, SITE_READY, dKey, fmtDate, getDates, getPrivateDates, callEmailAPI, sendReminderEmail, Crest, SH, SC, FL, AB, GB, NB, IS, GStyles, sessMax } from "./constants";
+import { C, D, BRAND, MAX_PLAYERS, PRICE_GROUP, PRICE_1ON1, PACKAGES, PRIVATE_PACKAGES, POSITIONS, DAY_SCHEDULE, PRIVATE_SCHEDULE, AGE_COLORS, SKILL_COLORS, DAY_ABBR, COACH_DAYS, PRIVATE_DAYS, STRIPE_ENABLED, SITE_READY, dKey, fmtDate, getDates, getPrivateDates, callEmailAPI, sendReminderEmail, Crest, SH, SC, FL, AB, GB, NB, IS, GStyles, sessMax } from "./constants";
 import { Dashboard } from "./Pages1";
 import { AuthPage, AccountPage, SessionsPage, AboutPage, ContactPage, PackagesPage } from "./Pages2";
 import { PrivacyPage } from "./Pages3";
@@ -67,9 +67,16 @@ export default function App(){
   },[user,page]);
 
   function spotsLeft(dateKey,sessId){
-    // Find which day this sessId belongs to to get correct max
-    const dayNum = Object.keys(DAY_SCHEDULE).find(d=>DAY_SCHEDULE[d].sessions.some(s=>s.id===sessId));
+    // Check both group and private schedules for the right max
+    const dayNum =
+      Object.keys(DAY_SCHEDULE).find(d=>DAY_SCHEDULE[d].sessions.some(s=>s.id===sessId)) ||
+      Object.keys(PRIVATE_SCHEDULE).find(d=>PRIVATE_SCHEDULE[d].sessions.some(s=>s.id===sessId));
     const max = sessMax(dayNum ? parseInt(dayNum) : 5, sessId);
+    // Private 1-on-1 slots track against inquiries, not bookings
+    const isPrivate = PRIVATE_SCHEDULE[dayNum]?.sessions?.some(s=>s.id===sessId);
+    if(isPrivate){
+      return max - inquiries.filter(i=>i.dateKey===dateKey&&i.sessId===sessId&&i.status!=="cancelled"&&i.status!=="removed").length;
+    }
     return max - bookings.filter(b=>b.dateKey===dateKey&&b.sessId===sessId&&b.status!=="cancelled"&&b.status!=="removed").length;
   }
   function isBlocked(dateKey,sessId){
@@ -166,7 +173,7 @@ export default function App(){
       <div style={{paddingTop:60}}>
         {page==="home"      && <HomePage setPage={setPage} user={user}/>}
         {page==="about"     && <AboutPage setPage={setPage}/>}
-        {page==="book"      && <BookPage spotsLeft={spotsLeft} addBooking={addBooking} bookings={bookings} isBlocked={isBlocked} user={user} setPage={setPage}/>}
+        {page==="book"      && <BookPage spotsLeft={spotsLeft} addBooking={addBooking} addInquiry={addInquiry} bookings={bookings} inquiries={inquiries} isBlocked={isBlocked} user={user} setPage={setPage}/>}
         {page==="packages"  && <PackagesPage setPage={setPage}/>}
         {page==="contact"   && <ContactPage setPage={setPage} user={user}/>}
         {page==="sessions"  && <SessionsPage setPage={setPage} user={user}/>}
@@ -320,7 +327,7 @@ function HomePage({setPage,user}){
             ))}
             <div style={{marginTop:20,paddingTop:16,borderTop:"1px solid #241a10"}}>
               <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:14}}>
-                <span style={{fontSize:10,color:C.textDim,fontFamily:D.body}}>Up to {MAX_PLAYERS} players · Fridays</span>
+                <span style={{fontSize:10,color:C.textDim,fontFamily:D.body}}>Up to {MAX_PLAYERS} players · Mon · Wed · Fri</span>
                 <span style={{fontSize:16,fontWeight:700,color:C.white,fontFamily:D.display}}>${PRICE_GROUP}<span style={{fontSize:10,color:C.textDim,fontWeight:400}}>/session</span></span>
               </div>
               <button onClick={()=>setPage("book")} style={{display:"block",width:"100%",background:`linear-gradient(135deg,${C.red},${C.redDim})`,border:"none",color:C.white,borderRadius:9,padding:"12px",fontSize:10,letterSpacing:3,textTransform:"uppercase",cursor:"pointer",fontFamily:D.body,fontWeight:700}}>Book The Furnace →</button>
@@ -328,7 +335,7 @@ function HomePage({setPage,user}){
           </div>
 
           <div style={{background:"linear-gradient(160deg,#110f08 0%,#0c0b06 100%)",border:"1px solid #2a2410",borderTop:`4px solid ${C.silver}`,borderRadius:16,padding:"28px 24px",position:"relative",boxShadow:`0 -4px 20px rgba(200,164,74,0.08),inset 0 1px 0 rgba(200,164,74,0.04)`}}>
-            <div style={{position:"absolute",top:16,right:16,background:`${C.silver}18`,border:`1px solid ${C.silver}33`,borderRadius:20,padding:"3px 12px",fontSize:8,letterSpacing:2,color:C.silver,textTransform:"uppercase",fontFamily:D.body}}>Coming Soon</div>
+            <div style={{position:"absolute",top:16,right:16,background:`${C.silver}18`,border:`1px solid ${C.silver}33`,borderRadius:20,padding:"3px 12px",fontSize:8,letterSpacing:2,color:C.silver,textTransform:"uppercase",fontFamily:D.body}}>Saturdays</div>
             <div style={{display:"flex",alignItems:"center",gap:12,marginBottom:16}}>
               <div style={{width:46,height:46,borderRadius:12,background:C.goldDark,border:`1px solid ${C.silver}33`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:22,flexShrink:0}}>⚒️</div>
               <div>
@@ -351,13 +358,10 @@ function HomePage({setPage,user}){
             ))}
             <div style={{marginTop:20,paddingTop:16,borderTop:"1px solid #201c10"}}>
               <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:14}}>
-                <span style={{fontSize:10,color:C.textDim,fontFamily:D.body}}>Private · 75-min session</span>
+                <span style={{fontSize:10,color:C.textDim,fontFamily:D.body}}>Private · 75-min · Saturdays</span>
                 <span style={{fontSize:16,fontWeight:700,color:C.white,fontFamily:D.display}}>${PRICE_1ON1}<span style={{fontSize:10,color:C.textDim,fontWeight:400}}>/session</span></span>
               </div>
-              <div style={{background:`${C.silver}06`,border:`1px solid ${C.silver}15`,borderRadius:10,padding:"12px 16px",textAlign:"center"}}>
-                <div style={{fontSize:11,color:C.textMid,fontFamily:D.body,lineHeight:1.8,marginBottom:10}}>1-on-1 sessions are coming. Email Coach Carlos and you'll be first to know when scheduling opens.</div>
-                <a href="mailto:laforjafutbol@gmail.com?subject=1-on-1 Interest — The Tempering" style={{display:"inline-block",background:"transparent",border:`1px solid ${C.silver}44`,color:C.silver,borderRadius:8,padding:"9px 22px",fontSize:9,letterSpacing:3,textTransform:"uppercase",fontFamily:D.body,fontWeight:600,textDecoration:"none"}}>Get Notified →</a>
-              </div>
+              <button onClick={()=>setPage("book")} style={{display:"block",width:"100%",background:`linear-gradient(135deg,${C.silver},${C.silverDim})`,border:"none",color:"#0a0a0a",borderRadius:9,padding:"12px",fontSize:10,letterSpacing:3,textTransform:"uppercase",cursor:"pointer",fontFamily:D.body,fontWeight:700}}>Book The Tempering →</button>
             </div>
           </div>
         </div>
@@ -369,7 +373,7 @@ function HomePage({setPage,user}){
           {[
             {val:5,label:"Max Players",sub:"small group, real reps"},
             {val:`$${PRICE_GROUP}`,label:"Per Session",sub:"no contracts"},
-            {val:"U9+",label:"Age Requirement",sub:"U9+ · Mon · Tue · Thu · Fri"},
+            {val:"U9+",label:"Age Requirement",sub:"U9+ · Mon · Wed · Fri"},
           ].map(s=>(
             <div key={s.label} style={{background:`linear-gradient(160deg,#130f0a,#0d0a06)`,border:`1px solid #271a0c`,borderRadius:14,padding:"24px 18px",textAlign:"center",boxShadow:`inset 0 1px 0 rgba(255,160,80,0.04)`}}>
               <div style={{fontSize:"clamp(24px,6vw,36px)",fontWeight:700,color:C.white,marginBottom:4,fontFamily:D.display}}>{s.val}</div>
@@ -424,7 +428,7 @@ function HomePage({setPage,user}){
           </div>
           <div style={{display:"grid",gap:8,maxWidth:680,margin:"0 auto",padding:"0 4px"}}>
             {[
-              {q:"What age can my player train?",a:"U9 and up. Sessions run Monday, Tuesday, Thursday, and Friday at two times — Little Forja 3:00–4:15 PM (U9–U11) and The Furnace 4:30–5:45 PM (U9+) at Bayview Park. Groups are capped at 5 players so every player gets individual attention."},
+              {q:"What age can my player train?",a:"U9 and up. Group sessions (The Furnace) run Monday, Wednesday, and Friday at two times — 3:00–4:15 PM and 4:30–5:45 PM at Bayview Park. Private 1-on-1 sessions (The Tempering) are on Saturdays. Groups are capped at 5 players so every player gets individual attention."},
               {q:"What if it rains?",a:"Light rain we train. Lightning or severe weather we reschedule at no charge."},
               {q:"Is this a fitness or conditioning program?",a:"No. La Forja is purely technical training — ball work, decision making, and game situations. If your player needs fitness training this is not the right program. If they need to be better on the ball, this is exactly where they should be."},
               {q:"Can I reschedule?",a:"Yes — log into your account and reschedule directly to any open slot that matches your age group. No approval needed."},
@@ -444,7 +448,7 @@ function HomePage({setPage,user}){
           <div style={{flex:1}}>
             <div style={{fontSize:8,letterSpacing:4,color:C.textDim,textTransform:"uppercase",marginBottom:4,fontFamily:D.body}}>Location</div>
             <div style={{fontSize:17,color:C.white,fontFamily:D.display,fontWeight:600,marginBottom:4}}>Bayview Park · James Island, SC</div>
-            <div style={{fontSize:11,color:C.textDim,fontFamily:D.body}}>Mon · Tue · Thu · Fri · Little Forja 3:00–4:15 PM · The Furnace 4:30–5:45 PM · Bayview Park, James Island.</div>
+            <div style={{fontSize:11,color:C.textDim,fontFamily:D.body}}>Mon · Wed · Fri (Group) · Saturday (Private 1-on-1) · 3:00–4:15 PM & 4:30–5:45 PM · Bayview Park, James Island.</div>
           </div>
           <a href="https://maps.google.com/?q=Bayview+Park+James+Island+SC" target="_blank" rel="noopener noreferrer" style={{background:"transparent",border:`1px solid ${C.silver}33`,color:C.silver,borderRadius:8,padding:"10px 18px",fontSize:9,letterSpacing:2,textTransform:"uppercase",cursor:"pointer",fontFamily:D.body,textDecoration:"none"}}>Directions →</a>
         </div>
@@ -629,7 +633,8 @@ function TestimonialsSection(){
 }
 
 // ── BOOK PAGE ─────────────────────────────────────────────
-function BookPage({spotsLeft,addBooking,bookings,isBlocked,user,setPage}){
+function BookPage({spotsLeft,addBooking,addInquiry,bookings,inquiries,isBlocked,user,setPage}){
+  const [bookingType,setBookingType] = useState("group"); // "group" | "private"
   const [step,setStep]         = useState(0);
   const [selPkg,setSelPkg]     = useState(null);
   const [selDates,setSelDates] = useState([]);
@@ -649,11 +654,14 @@ function BookPage({spotsLeft,addBooking,bookings,isBlocked,user,setPage}){
     return unsub;
   },[user]);
 
-  const allDates   = getDates(16); // 16 weeks so 8-session packages always have enough Fridays to pick from
+  const isPrivateMode = bookingType === "private";
+  const allDates   = isPrivateMode ? getPrivateDates(16) : getDates(16); // 16 weeks of dates
+  const activePackages = isPrivateMode ? PRIVATE_PACKAGES : PACKAGES;
   const isPackage  = selPkg && selPkg.sessions > 1;
   const needed     = selPkg?.sessions || 1;
   const effectiveCount = user&&selPlayerIds.length>0 ? selPlayerIds.length : count;
-  const total      = isPackage ? selPkg.price * effectiveCount : effectiveCount * PRICE_GROUP;
+  const basePrice  = isPrivateMode ? PRICE_1ON1 : PRICE_GROUP;
+  const total      = isPackage ? selPkg.price * effectiveCount : effectiveCount * basePrice;
 
   const canNext1Single = selDate && selSess && !isBlocked(dKey(selDate),selSess.id) && spotsLeft(dKey(selDate),selSess.id)>=effectiveCount;
   const canNext1Pkg = selDates.length === needed;
@@ -705,7 +713,7 @@ function BookPage({spotsLeft,addBooking,bookings,isBlocked,user,setPage}){
     }catch(e){ console.error("Checkout fetch error:",e); setBookingLoading(false); }
   }
 
-  function reset(){ setStep(0);setSelPkg(null);setSelDate(null);setSelSess(null);setSelDates([]);setForm({name:"",email:"",phone:"",notes:""});setMyBookings([]);setWaiverAgreed(false);setSelPlayerIds([]);setCount(1); }
+  function reset(){ setStep(0);setSelPkg(null);setSelDate(null);setSelSess(null);setSelDates([]);setForm({name:"",email:"",phone:"",notes:""});setMyBookings([]);setWaiverAgreed(false);setSelPlayerIds([]);setCount(1);setBookingType("group"); }
 
   async function doBook(paymentMethod="card"){
     setBookingLoading(true);
@@ -723,7 +731,8 @@ function BookPage({spotsLeft,addBooking,bookings,isBlocked,user,setPage}){
       : (firstPlayer?.league || "");
     const playerAgeGroup = firstPlayer?.ageGroup || "";
     const base = {
-      skill:"The Furnace", skillIcon:"🔥",
+      skill: isPrivateMode ? "The Tempering" : "The Furnace",
+      skillIcon: isPrivateMode ? "⚒️" : "🔥",
       count:effectiveCount,
       name:bookingName, email:bookingEmail, phone:form.phone, notes:form.notes,
       parentName:user?user.displayName||form.name:null,
@@ -740,17 +749,18 @@ function BookPage({spotsLeft,addBooking,bookings,isBlocked,user,setPage}){
       ...(playerLeague?{league:playerLeague}:{}),
       ...(playerAgeGroup?{ageGroup:playerAgeGroup}:{}),
     };
+    const saveFn = isPrivateMode ? addInquiry : addBooking;
     let refs = [];
     if(isPackage){
       for(const s of selDates){
-        const booking = {...base, dateKey:s.dk, dateLabel:s.dateLabel, sessId:s.sess.id, sessTime:s.sess.time, total:selPkg.price/needed*effectiveCount};
-        const ref = await addBooking(booking);
+        const booking = {...base, dateKey:s.dk, dateLabel:s.dateLabel, sessId:s.sess.id, sessTime:s.sess.time, slotTime:s.sess.time, total:selPkg.price/needed*effectiveCount};
+        const ref = await saveFn(booking);
         if(ref?.id) refs.push({...booking,id:ref.id});
       }
       if(refs.length>0&&bookingEmail&&isCash) await callEmailAPI({...refs[0], packageBooking:true, packageDates:selDates.map(s=>s.dateLabel).join(", "), packageName:selPkg.name, total},"group");
     } else {
-      const booking = {...base, dateKey:dKey(selDate), dateLabel:fmtDate(selDate), sessId:selSess.id, sessTime:selSess.time, total};
-      const ref = await addBooking(booking);
+      const booking = {...base, dateKey:dKey(selDate), dateLabel:fmtDate(selDate), sessId:selSess.id, sessTime:selSess.time, slotTime:selSess.time, total};
+      const ref = await saveFn(booking);
       if(ref?.id){ refs.push({...booking,id:ref.id}); if(bookingEmail&&isCash) await callEmailAPI(booking,"group"); }
     }
     setMyBookings(refs);
@@ -768,6 +778,25 @@ function BookPage({spotsLeft,addBooking,bookings,isBlocked,user,setPage}){
     <div style={{maxWidth:680,margin:"0 auto",padding:"clamp(20px,4vw,40px) clamp(14px,4vw,20px) 100px"}}>
       <SH eyebrow="Reserve" title="Book a Session"/>
 
+      {/* Session type toggle — only shown at step 0 */}
+      {step===0&&(
+        <div style={{display:"flex",gap:4,background:"#0d0a06",border:`1px solid ${C.cardBorder}`,borderRadius:10,padding:4,marginBottom:24}}>
+          {[
+            {id:"group",   label:"🔥 Group · Mon / Wed / Fri", sublabel:"Up to 5 players · $45/session"},
+            {id:"private", label:"⚒️ Private 1-on-1 · Saturday",   sublabel:"One coach · One player · $65/session"},
+          ].map(t=>(
+            <button key={t.id} onClick={()=>{setBookingType(t.id);setSelPkg(null);setSelDate(null);setSelSess(null);setSelDates([]);}}
+              style={{flex:1,background:bookingType===t.id?bookingType==="private"?`linear-gradient(135deg,${C.silver},${C.silverDim})`:`linear-gradient(135deg,${C.red},${C.redDim})`:"transparent",
+                border:"none",color:bookingType===t.id?bookingType==="private"?"#0a0a0a":C.white:"#a07055",borderRadius:7,padding:"10px 8px",
+                fontSize:9,letterSpacing:1,textTransform:"uppercase",cursor:"pointer",fontFamily:D.body,fontWeight:bookingType===t.id?700:400,
+                transition:"all 0.15s",lineHeight:1.5}}>
+              <div>{t.label}</div>
+              <div style={{fontSize:8,opacity:0.7,marginTop:2,fontWeight:400}}>{t.sublabel}</div>
+            </button>
+          ))}
+        </div>
+      )}
+
       {step>0&&step<3&&(
         <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:8,marginBottom:28}}>
           {["Pick a Date","Your Details","Confirmed"].map((s,i)=>(
@@ -781,9 +810,9 @@ function BookPage({spotsLeft,addBooking,bookings,isBlocked,user,setPage}){
 
       {step===0&&(
         <div>
-          <p style={{fontSize:13,color:C.textMid,fontFamily:D.body,lineHeight:1.9,marginBottom:28}}>Choose how you want to train. Single session to try it out, or lock in a package for a better rate.</p>
+          <p style={{fontSize:13,color:C.textMid,fontFamily:D.body,lineHeight:1.9,marginBottom:28}}>{isPrivateMode?"Private 1-on-1 sessions on Saturdays. One coach, one player — built entirely around your game.":"Choose how you want to train. Single session to try it out, or lock in a package for a better rate."}</p>
           <div style={{display:"grid",gap:12,marginBottom:24}}>
-            {PACKAGES.map((p,i)=>(
+            {activePackages.map((p,i)=>(
               <div key={i} style={{background:p.highlight?"linear-gradient(135deg,#1a1618,#141416)":C.card,border:p.highlight?`1px solid ${C.silver}44`:`1px solid ${C.cardBorder}`,borderRadius:14,padding:"16px 18px",position:"relative",display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,flexWrap:"wrap"}}>
                 {p.highlight&&<div style={{position:"absolute",top:-9,left:20,background:`linear-gradient(135deg,${C.silver},${C.silverDim})`,color:"#0a0a0a",fontSize:7,letterSpacing:2,fontWeight:700,textTransform:"uppercase",fontFamily:D.body,padding:"2px 10px",borderRadius:8}}>Best Value</div>}
                 <div style={{flex:1}}>
@@ -851,25 +880,25 @@ function BookPage({spotsLeft,addBooking,bookings,isBlocked,user,setPage}){
                   );
                 })}
               </div>
-              {selPlayerIds.length>0&&<div style={{fontSize:11,color:C.silver,fontFamily:D.body,marginTop:10,textAlign:"center"}}>{selPlayerIds.length} player{selPlayerIds.length>1?"s":""} · ${selPlayerIds.length*(isPackage?selPkg.price:PRICE_GROUP)} total</div>}
+              {selPlayerIds.length>0&&<div style={{fontSize:11,color:C.silver,fontFamily:D.body,marginTop:10,textAlign:"center"}}>{selPlayerIds.length} player{selPlayerIds.length>1?"s":""} · ${selPlayerIds.length*(isPackage?selPkg.price:basePrice)} total</div>}
             </div>
           )}
 
-          {!user&&(
+          {!user&&!isPrivateMode&&(
             <div style={{background:C.card,border:`1px solid ${C.cardBorder}`,borderRadius:10,padding:"12px 16px",marginBottom:20,display:"flex",justifyContent:"space-between",alignItems:"center",flexWrap:"wrap",gap:8}}>
               <div style={{fontSize:11,color:C.textDim,fontFamily:D.body,display:"flex",alignItems:"center",gap:6}}>
                 <span>Players:</span>
                 {[1,2,3,4,5,6].map(n=>(<button key={n} onClick={()=>setCount(n)} style={{background:count===n?`${C.red}22`:"transparent",border:`1px solid ${count===n?C.red:C.cardBorder}`,borderRadius:6,padding:"3px 10px",color:count===n?C.red:C.textDim,fontSize:11,cursor:"pointer",fontFamily:D.body}}>{n}</button>))}
               </div>
-              <div style={{fontSize:11,color:C.silver,fontFamily:D.body,fontWeight:600}}>${count*(isPackage?selPkg.price:PRICE_GROUP)} total</div>
+              <div style={{fontSize:11,color:C.silver,fontFamily:D.body,fontWeight:600}}>${count*(isPackage?selPkg.price:basePrice)} total</div>
             </div>
           )}
 
-          <FL>{isPackage?`Pick Your ${needed} Sessions — tap a time slot on each date`:"Available Sessions — tap a time slot"}</FL>
+          <FL>{isPackage?`Pick Your ${needed} Sessions — tap a time slot on each date`:`Available ${isPrivateMode?"Saturday":"Sessions"} — tap a time slot`}</FL>
           <div style={{display:"grid",gap:8}}>
             {allDates.map((d,i)=>{
               const dk=dKey(d);
-              const sched=DAY_SCHEDULE[d.getDay()];
+              const sched=isPrivateMode ? PRIVATE_SCHEDULE[d.getDay()] : DAY_SCHEDULE[d.getDay()];
               const isSelDate = !isPackage && selDate && dKey(selDate)===dk;
               return(
                 <div key={i} style={{background:isSelDate?`${C.red}08`:C.card,border:`1px solid ${isSelDate?C.red:C.cardBorder}`,borderRadius:12,padding:"14px 16px"}}>
@@ -928,7 +957,7 @@ function BookPage({spotsLeft,addBooking,bookings,isBlocked,user,setPage}){
             <SC title="Session Summary" rows={[
               {label:"Date",value:fmtDate(selDate)},
               {label:"Time",value:selSess?.time},
-              {label:"Session",value:"🔥 The Furnace"},
+              {label:"Session",value:isPrivateMode?"⚒️ The Tempering":"🔥 The Furnace"},
               {label:"Players",value:`${effectiveCount} player${effectiveCount>1?"s":""}`},
               {label:"Total Due",value:`$${total}`,accent:true},
             ]}/>
@@ -972,7 +1001,7 @@ function BookPage({spotsLeft,addBooking,bookings,isBlocked,user,setPage}){
             <div style={{fontSize:9,letterSpacing:3,color:C.silver,textTransform:"uppercase",fontFamily:D.body,marginBottom:12}}>Payment Summary</div>
             <div style={{display:"flex",justifyContent:"space-between",marginBottom:6}}>
               <span style={{fontSize:12,color:C.textDim,fontFamily:D.body}}>{selPkg?.name || "Single Session"}</span>
-              <span style={{fontSize:12,color:C.textMid,fontFamily:D.body}}>${isPackage ? selPkg.price : PRICE_GROUP}/session</span>
+              <span style={{fontSize:12,color:C.textMid,fontFamily:D.body}}>${isPackage ? selPkg.price : basePrice}/session</span>
             </div>
             {effectiveCount>1&&(
               <div style={{display:"flex",justifyContent:"space-between",marginBottom:6}}>
@@ -1047,7 +1076,7 @@ function BookPage({spotsLeft,addBooking,bookings,isBlocked,user,setPage}){
             <SC title="Session Details" rows={[
               {label:"Date",value:myBookings[0].dateLabel},
               {label:"Time",value:myBookings[0].sessTime},
-              {label:"Session",value:"🔥 The Furnace"},
+              {label:"Session",value:isPrivateMode?"⚒️ The Tempering":"🔥 The Furnace"},
               {label:"Players",value:`${effectiveCount} player${effectiveCount>1?"s":""}`},
             ]}/>
           )}
@@ -1086,7 +1115,7 @@ function Footer({setPage}){
               <Crest size={28}/>
               <div style={{fontSize:13,letterSpacing:2,color:C.white,fontFamily:D.display,fontWeight:600}}>La Forja Futbol</div>
             </div>
-            <div style={{fontSize:9,color:C.textDim,fontFamily:D.body,lineHeight:1.7}}>James Island · Charleston SC<br/>Mon · Tue · Thu · Fri · U9+ · 3:00–4:15 & 4:30–5:45 PM</div>
+            <div style={{fontSize:9,color:C.textDim,fontFamily:D.body,lineHeight:1.7}}>James Island · Charleston SC<br/>Mon · Wed · Fri (Group) · Sat (1-on-1) · U9+</div>
           </div>
           <div style={{display:"flex",gap:24,flexWrap:"wrap"}}>
             <div>
