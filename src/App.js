@@ -90,9 +90,14 @@ export default function App(){
     return blocked.some(b=>b.dateKey===dateKey&&b.sessId===sessId);
   }
   async function blockSession(dateKey,sessId,label){
-    const existing=blocked.find(b=>b.dateKey===dateKey&&b.sessId===sessId);
-    if(existing) await deleteDoc(doc(db,"blocked",existing.id));
-    else await addDoc(collection(db,"blocked"),{dateKey,sessId,label});
+    try{
+      const existing=blocked.find(b=>b.dateKey===dateKey&&b.sessId===sessId);
+      if(existing) await deleteDoc(doc(db,"blocked",existing.id));
+      else await addDoc(collection(db,"blocked"),{dateKey,sessId,label});
+    }catch(e){
+      console.error("blockSession error:",e);
+      alert("Could not update block: "+e.message);
+    }
   }
   async function addBooking(booking){
     return await addDoc(collection(db,"bookings"),booking);
