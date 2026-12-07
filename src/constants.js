@@ -125,6 +125,31 @@ export function getPrivateDates(weeks=8){
 export function fmtDate(d){ return d.toLocaleDateString("en-US",{weekday:"long",month:"short",day:"numeric"}); }
 export function dKey(d){ return d.toISOString().split("T")[0]; }
 
+// Resolve the CURRENT correct session time from the schedule by sessId.
+// Falls back to storedTime (the value saved in Firestore) if the sessId is not
+// found — handles bookings made before a schedule change gracefully.
+// Old s2 bookings (second group slot that no longer exists) fall back to the
+// current s1 time so they still show a sensible time.
+export function resolveTime(sessId, storedTime){
+  // Search group schedule
+  for(const day of Object.values(DAY_SCHEDULE)){
+    const s = day.sessions.find(s=>s.id===sessId);
+    if(s) return s.time;
+  }
+  // Search private schedule
+  for(const day of Object.values(PRIVATE_SCHEDULE)){
+    const s = day.sessions.find(s=>s.id===sessId);
+    if(s) return s.time;
+  }
+  // Legacy: s2 no longer exists — map to s1 group time
+  if(sessId==="s2"){
+    const s1 = DAY_SCHEDULE[1]?.sessions?.find(s=>s.id==="s1");
+    if(s1) return s1.time;
+  }
+  // Last resort: return whatever was stored
+  return storedTime||"4:15 PM – 5:30 PM";
+}
+
 export async function callEmailAPI(booking,type){
   try{
     const res=await fetch("/api/send-email",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({booking,type})});
