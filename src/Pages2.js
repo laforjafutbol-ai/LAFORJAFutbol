@@ -2,7 +2,14 @@ import { useState, useEffect } from "react";
 import { db, auth, googleProvider } from "./firebase";
 import { collection, onSnapshot, addDoc, updateDoc, deleteDoc, doc, query, where } from "firebase/firestore";
 import { onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signInWithPopup, signOut, updateProfile, sendPasswordResetEmail } from "firebase/auth";
-import { C, D, BRAND, MAX_PLAYERS, PRICE_GROUP, POSITIONS, DAY_SCHEDULE, PRIVATE_SCHEDULE, COACH_DAYS, dKey, fmtDate, getDates, getPrivateDates, callEmailAPI, resolveTime, IS, SH, FL, SC, AB, GB } from "./constants";
+import { C, D, BRAND, MAX_PLAYERS, PRICE_GROUP, POSITIONS, DAY_SCHEDULE, PRIVATE_SCHEDULE, COACH_DAYS, dKey, fmtDate, getDates, getPrivateDates, callEmailAPI, IS, SH, FL, SC, AB, GB } from "./constants";
+
+function resolveTime(sessId, storedTime){
+  for(const day of Object.values(DAY_SCHEDULE)){ const s=day.sessions.find(s=>s.id===sessId); if(s) return s.time; }
+  for(const day of Object.values(PRIVATE_SCHEDULE)){ const s=day.sessions.find(s=>s.id===sessId); if(s) return s.time; }
+  if(sessId==="s2"){ const s1=DAY_SCHEDULE[1]?.sessions?.find(s=>s.id==="s1"); if(s1) return s1.time; }
+  return storedTime||"4:15 PM – 5:30 PM";
+}
 
 // ── AUTH PAGE ─────────────────────────────────────────────
 export function AuthPage({setPage,authChecked,user}){
