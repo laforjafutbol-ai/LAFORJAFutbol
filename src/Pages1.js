@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { db } from "./firebase";
 import { getAuth, signInWithEmailAndPassword } from "firebase/auth";
 import { collection, onSnapshot, addDoc, updateDoc, deleteDoc, doc, query, where } from "firebase/firestore";
-import { C, D, BRAND, MAX_PLAYERS, PRICE_GROUP, DAY_SCHEDULE, PRIVATE_SCHEDULE, DAY_ABBR, COACH_DAYS, dKey, fmtDate, getDates, getPrivateDates, callEmailAPI, sendReminderEmail, IS, GStyles, SH, FL, sessMax } from "./constants";
+import { C, D, BRAND, MAX_PLAYERS, PRICE_GROUP, DAY_SCHEDULE, PRIVATE_SCHEDULE, DAY_ABBR, COACH_DAYS, dKey, fmtDate, getDates, getPrivateDates, callEmailAPI, sendReminderEmail, resolveTime, IS, GStyles, SH, FL, sessMax } from "./constants";
 
 // ── DASHBOARD ─────────────────────────────────────────────
 export function Dashboard({bookings,inquiries,confirmBooking,removeBooking,sendReminderEmail,blocked,blockSession,spotsLeft,getDates,getPrivateDates}){
@@ -62,8 +62,8 @@ export function Dashboard({bookings,inquiries,confirmBooking,removeBooking,sendR
   // Build allSessions combining bookings + inquiries, excluding only truly removed/cancelled
   // awaiting_payment IS shown — these are real clients who started checkout
   const allSessions = [
-    ...(bookings||[]).filter(b=>b.status!=="cancelled"&&b.status!=="removed").map(b=>({...b,_type:"group",_coll:"bookings",_time:b.sessTime})),
-    ...(inquiries||[]).filter(i=>i.status!=="cancelled"&&i.status!=="removed").map(i=>({...i,_type:"1on1",_coll:"inquiries",_time:i.slotTime})),
+    ...(bookings||[]).filter(b=>b.status!=="cancelled"&&b.status!=="removed").map(b=>({...b,_type:"group",_coll:"bookings",_time:resolveTime(b.sessId,b.sessTime)})),
+    ...(inquiries||[]).filter(i=>i.status!=="cancelled"&&i.status!=="removed").map(i=>({...i,_type:"1on1",_coll:"inquiries",_time:resolveTime(i.sessId,i.slotTime)})),
   ];
 
   // Today's sessions
