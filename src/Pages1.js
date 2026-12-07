@@ -2,10 +2,10 @@ import { useState, useEffect } from "react";
 import { db } from "./firebase";
 import { getAuth, signInWithEmailAndPassword } from "firebase/auth";
 import { collection, onSnapshot, addDoc, updateDoc, deleteDoc, doc, query, where } from "firebase/firestore";
-import { C, D, BRAND, MAX_PLAYERS, PRICE_GROUP, DAY_SCHEDULE, DAY_ABBR, COACH_DAYS, dKey, fmtDate, getDates, callEmailAPI, sendReminderEmail, IS, GStyles, SH, FL, sessMax } from "./constants";
+import { C, D, BRAND, MAX_PLAYERS, PRICE_GROUP, DAY_SCHEDULE, PRIVATE_SCHEDULE, DAY_ABBR, COACH_DAYS, dKey, fmtDate, getDates, getPrivateDates, callEmailAPI, sendReminderEmail, IS, GStyles, SH, FL, sessMax } from "./constants";
 
 // ── DASHBOARD ─────────────────────────────────────────────
-export function Dashboard({bookings,inquiries,confirmBooking,removeBooking,sendReminderEmail,blocked,blockSession,spotsLeft,getDates}){
+export function Dashboard({bookings,inquiries,confirmBooking,removeBooking,sendReminderEmail,blocked,blockSession,spotsLeft,getDates,getPrivateDates}){
   const [pw,setPw]           = useState("");
   const [auth,setAuth]       = useState(false);
   const [noteId,setNoteId]   = useState(null);
@@ -98,9 +98,11 @@ export function Dashboard({bookings,inquiries,confirmBooking,removeBooking,sendR
     if(!reschedDate||!reschedSess||!rescheduleItem) return;
     setReschedLoading(true);
     const coll = rescheduleItem._coll||"bookings";
+    // For private sessions, store slotTime; for group, store sessTime
+    const timeField = coll==="inquiries" ? {slotTime:reschedSess.time} : {sessTime:reschedSess.time};
     await updateDoc(doc(db,coll,rescheduleItem.id),{
       dateKey:dKey(reschedDate), dateLabel:fmtDate(reschedDate),
-      sessId:reschedSess.id, sessTime:reschedSess.time,
+      sessId:reschedSess.id, ...timeField,
       rescheduledAt:new Date().toISOString(), rescheduledBy:"coach",
     });
     if(rescheduleItem.email){
@@ -158,8 +160,10 @@ export function Dashboard({bookings,inquiries,confirmBooking,removeBooking,sendR
     setActionItem(null);
   }
 
-  // Next session slots for dashboard (Fri only)
-  const nextFridays = getDates(4);
+  // Next session slots for dashboard — group (Mon/Wed/Fri) + private (Saturday)
+  const nextGroupDates = getDates(4);
+  const nextPrivateDates = (getPrivateDates||[]).length !== undefined ? (typeof getPrivateDates === "function" ? getPrivateDates(4) : []) : [];
+  const nextDates = [...nextGroupDates, ...nextPrivateDates].sort((a,b)=>a-b);
 
   return(
     <div style={{paddingTop:80,background:C.black,minHeight:"100vh"}}>
@@ -193,21 +197,26 @@ export function Dashboard({bookings,inquiries,confirmBooking,removeBooking,sendR
           ))}
         </div>
 
-        {/* Friday Fill Rates */}
+        {/* Fill Rates — Group (Mon/Wed/Fri) + Private (Saturday) */}
         <div style={{background:C.card,border:`1px solid ${C.cardBorder}`,borderRadius:12,padding:"16px 18px",marginBottom:20}}>
           <div style={{fontSize:9,letterSpacing:3,color:C.silver,textTransform:"uppercase",fontFamily:D.body,marginBottom:14}}>Upcoming Sessions — Fill Rates</div>
           <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(180px,1fr))",gap:10}}>
-            {nextFridays.map((d,i)=>{
+            {nextDates.map((d,i)=>{
               const dk=dKey(d);
-              const sched=DAY_SCHEDULE[d.getDay()];
+              const sched=DAY_SCHEDULE[d.getDay()]||PRIVATE_SCHEDULE[d.getDay()];
+              if(!sched) return null;
               return(
-                <div key={i} style={{background:"#0d0b08",borderRadius:10,padding:"12px 14px",border:`1px solid ${C.cardBorder}`}}>
-                  <div style={{fontSize:11,fontWeight:600,color:C.white,fontFamily:D.display,marginBottom:8}}>{fmtDate(d)}</div>
+                <div key={i} style={{background:PRIVATE_SCHEDULE[d.getDay()]?"#0a0a10":"#0d0b08",borderRadius:10,padding:"12px 14px",border:`1px solid ${PRIVATE_SCHEDULE[d.getDay()]?`${C.silver}22`:C.cardBorder}`}}>
+                  <div style={{display:"flex",alignItems:"center",gap:6,marginBottom:8}}>
+                    <div style={{fontSize:11,fontWeight:600,color:C.white,fontFamily:D.display}}>{fmtDate(d)}</div>
+                    {PRIVATE_SCHEDULE[d.getDay()]&&<span style={{fontSize:7,padding:"1px 6px",borderRadius:4,background:`${C.silver}15`,color:C.silverDim,fontFamily:D.body,letterSpacing:1}}>1:1</span>}
+                  </div>
                   {sched.sessions.map(sess=>{
                     const dayNum = d.getDay();
                     const maxP = sessMax(dayNum, sess.id);
-                    const confirmed=allSessions.filter(s=>s.dateKey===dk&&s.sessId===sess.id&&s.status==="confirmed").length;
-                    const pending=allSessions.filter(s=>s.dateKey===dk&&s.sessId===sess.id&&s.status==="pending").length;
+                    const isPrivateSess = !!PRIVATE_SCHEDULE[dayNum];
+                    const confirmed=allSessions.filter(s=>s.dateKey===dk&&s.sessId===sess.id&&s.status==="confirmed"&&(isPrivateSess?s._coll==="inquiries":s._coll!=="inquiries")).length;
+                    const pending=allSessions.filter(s=>s.dateKey===dk&&s.sessId===sess.id&&s.status==="pending"&&(isPrivateSess?s._coll==="inquiries":s._coll!=="inquiries")).length;
                     const isBlockd=(blocked||[]).some(b=>b.dateKey===dk&&b.sessId===sess.id);
                     const pct=Math.round((confirmed/maxP)*100);
                     return(
@@ -500,8 +509,8 @@ export function Dashboard({bookings,inquiries,confirmBooking,removeBooking,sendR
                           <div style={{flex:1}}>
                             <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:2,flexWrap:"wrap"}}>
                               <span style={{fontSize:13,fontWeight:600,color:C.textMid,fontFamily:D.display}}>{s.name}</span>
-                              {s.sessId==="s1"&&<span style={{fontSize:7,padding:"1px 6px",borderRadius:5,background:"#0d1520",border:"1px solid #4a9eff33",color:"#4a9eff",fontFamily:D.body}}>U9–U11</span>}
-                              {s.sessId==="s2"&&<span style={{fontSize:7,padding:"1px 6px",borderRadius:5,background:`${C.red}10`,border:`1px solid ${C.red}22`,color:C.red,fontFamily:D.body}}>U12+</span>}
+                              {s.sessId==="s1"&&s._coll!=="inquiries"&&<span style={{fontSize:7,padding:"1px 6px",borderRadius:5,background:"#0d1520",border:"1px solid #4a9eff33",color:"#4a9eff",fontFamily:D.body}}>U9–U11</span>}
+                              {s._coll==="inquiries"&&<span style={{fontSize:7,padding:"1px 6px",borderRadius:5,background:`${C.silver}10`,color:C.silverDim,fontFamily:D.body}}>1:1</span>}
                               <span style={{fontSize:7,padding:"1px 6px",borderRadius:5,background:s.status==="confirmed"?`${C.green}12`:`${C.silver}08`,color:s.status==="confirmed"?C.green:C.textDim,fontFamily:D.body}}>{s.status}</span>
                             </div>
                             <div style={{display:"flex",gap:10,flexWrap:"wrap"}}>
@@ -686,9 +695,10 @@ export function Dashboard({bookings,inquiries,confirmBooking,removeBooking,sendR
             <div style={{fontSize:11,color:C.textDim,fontFamily:D.body,marginBottom:16}}>Moving: <strong style={{color:C.white}}>{rescheduleItem.name} — {rescheduleItem.dateLabel} · {rescheduleItem._time}</strong></div>
             <div style={{fontSize:9,letterSpacing:3,color:C.silver,textTransform:"uppercase",fontFamily:D.body,marginBottom:12}}>Pick New Date & Session</div>
             <div style={{display:"grid",gap:8,marginBottom:16}}>
-              {getDates(8).map((d,i)=>{
+              {(rescheduleItem._coll==="inquiries"||rescheduleItem.type==="1on1" ? (typeof getPrivateDates==="function"?getPrivateDates(8):[]) : getDates(8)).map((d,i)=>{
                 if(dKey(d)===rescheduleItem.dateKey) return null;
-                const sched=DAY_SCHEDULE[d.getDay()];
+                const sched=DAY_SCHEDULE[d.getDay()]||PRIVATE_SCHEDULE[d.getDay()];
+                if(!sched) return null;
                 const isSelDate=reschedDate&&dKey(reschedDate)===dKey(d);
                 return(
                   <div key={i} style={{background:isSelDate?`${C.red}08`:C.card,border:`1px solid ${isSelDate?C.red:C.cardBorder}`,borderRadius:10,padding:"12px 14px"}}>
