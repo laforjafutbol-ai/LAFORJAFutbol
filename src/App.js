@@ -2,7 +2,14 @@ import { useState, useEffect } from "react";
 import { db, auth, googleProvider } from "./firebase";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 import { collection, onSnapshot, addDoc, updateDoc, deleteDoc, doc, query, where, orderBy } from "firebase/firestore";
-import { C, D, BRAND, MAX_PLAYERS, PRICE_GROUP, PRICE_1ON1, PACKAGES, PRIVATE_PACKAGES, POSITIONS, DAY_SCHEDULE, PRIVATE_SCHEDULE, AGE_COLORS, SKILL_COLORS, DAY_ABBR, COACH_DAYS, PRIVATE_DAYS, STRIPE_ENABLED, SITE_READY, dKey, fmtDate, getDates, getPrivateDates, callEmailAPI, sendReminderEmail, resolveTime, Crest, SH, SC, FL, AB, GB, NB, IS, GStyles, sessMax } from "./constants";
+import { C, D, BRAND, MAX_PLAYERS, PRICE_GROUP, PRICE_1ON1, PACKAGES, PRIVATE_PACKAGES, POSITIONS, DAY_SCHEDULE, PRIVATE_SCHEDULE, AGE_COLORS, SKILL_COLORS, DAY_ABBR, COACH_DAYS, PRIVATE_DAYS, STRIPE_ENABLED, SITE_READY, dKey, fmtDate, getDates, getPrivateDates, callEmailAPI, sendReminderEmail, Crest, SH, SC, FL, AB, GB, NB, IS, GStyles, sessMax } from "./constants";
+
+function resolveTime(sessId, storedTime){
+  for(const day of Object.values(DAY_SCHEDULE)){ const s=day.sessions.find(s=>s.id===sessId); if(s) return s.time; }
+  for(const day of Object.values(PRIVATE_SCHEDULE)){ const s=day.sessions.find(s=>s.id===sessId); if(s) return s.time; }
+  if(sessId==="s2"){ const s1=DAY_SCHEDULE[1]?.sessions?.find(s=>s.id==="s1"); if(s1) return s1.time; }
+  return storedTime||"4:15 PM – 5:30 PM";
+}
 import { Dashboard } from "./Pages1";
 import { AuthPage, AccountPage, SessionsPage, AboutPage, ContactPage, PackagesPage } from "./Pages2";
 import { PrivacyPage } from "./Pages3";
