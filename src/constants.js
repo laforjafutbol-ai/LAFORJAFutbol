@@ -40,20 +40,17 @@ export const DAY_ABBR = { 1:"MON", 3:"WED", 5:"FRI" };
 export const DAY_SCHEDULE = {
   1:{ skill:"The Furnace", skillDesc:"Ball mastery · 1v1 dominance · Decision making under pressure", skillIcon:"🔥", dayLabel:"Monday",
     sessions:[
-      { id:"s1", label:"The Furnace", time:"3:00 PM – 4:15 PM", ageGroup:"U9+", ageTag:"u9+", minAge:6, maxAge:99, maxPlayers:5, ageDesc:"Ages 6 & up" },
-      { id:"s2", label:"The Furnace", time:"4:30 PM – 5:45 PM", ageGroup:"U9+", ageTag:"u9+", minAge:6, maxAge:99, maxPlayers:5, ageDesc:"Ages 6 & up" },
+      { id:"s1", label:"The Furnace", time:"4:15 PM – 5:30 PM", ageGroup:"U9+", ageTag:"u9+", minAge:6, maxAge:99, maxPlayers:5, ageDesc:"Ages 6 & up" },
     ],
   },
   3:{ skill:"The Furnace", skillDesc:"Ball mastery · 1v1 dominance · Decision making under pressure", skillIcon:"🔥", dayLabel:"Wednesday",
     sessions:[
-      { id:"s1", label:"The Furnace", time:"3:00 PM – 4:15 PM", ageGroup:"U9+", ageTag:"u9+", minAge:6, maxAge:99, maxPlayers:5, ageDesc:"Ages 6 & up" },
-      { id:"s2", label:"The Furnace", time:"4:30 PM – 5:45 PM", ageGroup:"U9+", ageTag:"u9+", minAge:6, maxAge:99, maxPlayers:5, ageDesc:"Ages 6 & up" },
+      { id:"s1", label:"The Furnace", time:"4:15 PM – 5:30 PM", ageGroup:"U9+", ageTag:"u9+", minAge:6, maxAge:99, maxPlayers:5, ageDesc:"Ages 6 & up" },
     ],
   },
   5:{ skill:"The Furnace", skillDesc:"Ball mastery · 1v1 dominance · Decision making under pressure", skillIcon:"🔥", dayLabel:"Friday",
     sessions:[
-      { id:"s1", label:"The Furnace", time:"3:00 PM – 4:15 PM", ageGroup:"U9+", ageTag:"u9+", minAge:6, maxAge:99, maxPlayers:5, ageDesc:"Ages 6 & up" },
-      { id:"s2", label:"The Furnace", time:"4:30 PM – 5:45 PM", ageGroup:"U9+", ageTag:"u9+", minAge:6, maxAge:99, maxPlayers:5, ageDesc:"Ages 6 & up" },
+      { id:"s1", label:"The Furnace", time:"4:15 PM – 5:30 PM", ageGroup:"U9+", ageTag:"u9+", minAge:6, maxAge:99, maxPlayers:5, ageDesc:"Ages 6 & up" },
     ],
   },
 };
