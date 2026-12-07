@@ -2,7 +2,14 @@ import { useState, useEffect } from "react";
 import { db } from "./firebase";
 import { getAuth, signInWithEmailAndPassword } from "firebase/auth";
 import { collection, onSnapshot, addDoc, updateDoc, deleteDoc, doc, query, where } from "firebase/firestore";
-import { C, D, BRAND, MAX_PLAYERS, PRICE_GROUP, DAY_SCHEDULE, PRIVATE_SCHEDULE, DAY_ABBR, COACH_DAYS, dKey, fmtDate, getDates, getPrivateDates, callEmailAPI, sendReminderEmail, resolveTime, IS, GStyles, SH, FL, sessMax } from "./constants";
+import { C, D, BRAND, MAX_PLAYERS, PRICE_GROUP, DAY_SCHEDULE, PRIVATE_SCHEDULE, DAY_ABBR, COACH_DAYS, dKey, fmtDate, getDates, getPrivateDates, callEmailAPI, sendReminderEmail, IS, GStyles, SH, FL, sessMax } from "./constants";
+
+function resolveTime(sessId, storedTime){
+  for(const day of Object.values(DAY_SCHEDULE)){ const s=day.sessions.find(s=>s.id===sessId); if(s) return s.time; }
+  for(const day of Object.values(PRIVATE_SCHEDULE)){ const s=day.sessions.find(s=>s.id===sessId); if(s) return s.time; }
+  if(sessId==="s2"){ const s1=DAY_SCHEDULE[1]?.sessions?.find(s=>s.id==="s1"); if(s1) return s1.time; }
+  return storedTime||"4:15 PM – 5:30 PM";
+}
 
 // ── DASHBOARD ─────────────────────────────────────────────
 export function Dashboard({bookings,inquiries,confirmBooking,removeBooking,sendReminderEmail,blocked,blockSession,spotsLeft,getDates,getPrivateDates}){
