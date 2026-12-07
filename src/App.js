@@ -1021,13 +1021,13 @@ function BookPage({spotsLeft,addBooking,addInquiry,bookings,inquiries,isBlocked,
             <div>
               <div style={{fontSize:9,letterSpacing:2,color:C.silver,textTransform:"uppercase",fontFamily:D.body,marginBottom:10}}>Focus Areas <span style={{color:C.textDim,textTransform:"none",letterSpacing:0}}>(pick all that apply)</span></div>
               <div style={{display:"flex",flexWrap:"wrap",gap:8}}>
-                {["First touch","Dribbling / 1v1","Finishing","Weak foot","Short passing","Long passing","Defending","Off-ball movement","Transitions","Set pieces"].map(f=>{
-                  const on=intake.focus.includes(f);
+                {["First touch","Dribbling / 1v1","Finishing","Weak foot","Short passing","Long passing","Defending","Off-ball movement","Transitions","Set pieces"].map(area=>{
+                  const on=intake.focus.includes(area);
                   return(
-                    <button key={f} type="button"
-                      onClick={()=>setIntake(p=>({...p,focus:on?p.focus.filter(x=>x!==f):[...p.focus,f]}))}
+                    <button key={area} type="button"
+                      onClick={()=>setIntake(prev=>({...prev,focus:on?prev.focus.filter(x=>x!==area):[...prev.focus,area]}))}
                       style={{padding:"6px 12px",background:on?"#1f0a05":C.card,border:`1px solid ${on?C.red:"#2a2a35"}`,borderRadius:20,color:on?C.red:C.textMid,fontSize:10,fontFamily:D.body,cursor:"pointer",letterSpacing:.5,transition:"all .15s"}}>
-                      {f}
+                      {area}
                     </button>
                   );
                 })}
