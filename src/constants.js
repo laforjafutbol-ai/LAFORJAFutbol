@@ -11,7 +11,7 @@ export const STRIPE_ENABLED = true;
 export const SITE_READY = true;
 export const MAX_PLAYERS = 5;
 export const PRICE_GROUP = 45;
-export const PRICE_1ON1 = 75;
+export const PRICE_1ON1 = 65;
 
 export const POSITIONS = [
   { id:"CB",label:"CB",full:"Center Back" },{ id:"RB",label:"RB",full:"Right Back" },
@@ -33,9 +33,10 @@ export const C = {
 export const D = { display:"'Cormorant Garamond',Georgia,serif", body:"'Montserrat',sans-serif" };
 
 // ── SCHEDULE ──────────────────────────────────────────────
-export const COACH_DAYS = [1, 2, 4, 5]; // Mon, Tue, Thu, Fri
-export const PRIVATE_DAYS = [];
-export const DAY_ABBR = { 1:"MON", 2:"TUE", 4:"THU", 5:"FRI" };
+export const COACH_DAYS = [1, 3, 5];     // Mon, Wed, Fri
+export const PRIVATE_DAYS = [6];          // Saturday
+export const DAY_ABBR = { 1:"MON", 3:"WED", 5:"FRI" };
+
 export const DAY_SCHEDULE = {
   1:{ skill:"The Furnace", skillDesc:"Ball mastery · 1v1 dominance · Decision making under pressure", skillIcon:"🔥", dayLabel:"Monday",
     sessions:[
@@ -43,13 +44,7 @@ export const DAY_SCHEDULE = {
       { id:"s2", label:"The Furnace", time:"4:30 PM – 5:45 PM", ageGroup:"U9+", ageTag:"u9+", minAge:6, maxAge:99, maxPlayers:5, ageDesc:"Ages 6 & up" },
     ],
   },
-  2:{ skill:"The Furnace", skillDesc:"Ball mastery · 1v1 dominance · Decision making under pressure", skillIcon:"🔥", dayLabel:"Tuesday",
-    sessions:[
-      { id:"s1", label:"The Furnace", time:"3:00 PM – 4:15 PM", ageGroup:"U9+", ageTag:"u9+", minAge:6, maxAge:99, maxPlayers:5, ageDesc:"Ages 6 & up" },
-      { id:"s2", label:"The Furnace", time:"4:30 PM – 5:45 PM", ageGroup:"U9+", ageTag:"u9+", minAge:6, maxAge:99, maxPlayers:5, ageDesc:"Ages 6 & up" },
-    ],
-  },
-  4:{ skill:"The Furnace", skillDesc:"Ball mastery · 1v1 dominance · Decision making under pressure", skillIcon:"🔥", dayLabel:"Thursday",
+  3:{ skill:"The Furnace", skillDesc:"Ball mastery · 1v1 dominance · Decision making under pressure", skillIcon:"🔥", dayLabel:"Wednesday",
     sessions:[
       { id:"s1", label:"The Furnace", time:"3:00 PM – 4:15 PM", ageGroup:"U9+", ageTag:"u9+", minAge:6, maxAge:99, maxPlayers:5, ageDesc:"Ages 6 & up" },
       { id:"s2", label:"The Furnace", time:"4:30 PM – 5:45 PM", ageGroup:"U9+", ageTag:"u9+", minAge:6, maxAge:99, maxPlayers:5, ageDesc:"Ages 6 & up" },
@@ -63,11 +58,27 @@ export const DAY_SCHEDULE = {
   },
 };
 
+// ── SATURDAY 1-ON-1 SCHEDULE ──────────────────────────────
+// Two private slots, max 1 player each
+export const PRIVATE_SCHEDULE = {
+  6: { skill:"The Tempering", skillDesc:"Private 1-on-1 · Built entirely around your game", skillIcon:"⚒️", dayLabel:"Saturday",
+    sessions:[
+      { id:"p1", label:"The Tempering", time:"9:30 AM – 10:45 AM", ageGroup:"All Ages", ageTag:"private", minAge:6, maxAge:99, maxPlayers:1, ageDesc:"Private · 1-on-1" },
+      { id:"p2", label:"The Tempering", time:"11:00 AM – 12:15 PM", ageGroup:"All Ages", ageTag:"private", minAge:6, maxAge:99, maxPlayers:1, ageDesc:"Private · 1-on-1" },
+    ],
+  },
+};
+
 // ── PACKAGES ──────────────────────────────────────────────
 export const PACKAGES = [
   {id:"single", name:"Single Session", sessions:1, price:45,  rate:"$45/session", save:null,     highlight:false, desc:"Try it out. No commitment."},
   {id:"month1", name:"4 Sessions",     sessions:4, price:160, rate:"$40/session", save:"Save $20", highlight:false, desc:"One session per week for a month."},
   {id:"month2", name:"8 Sessions",     sessions:8, price:300, rate:"$37.50/session",save:"Save $60",highlight:true,  desc:"Two months of sessions. Commit to the process."},
+];
+
+export const PRIVATE_PACKAGES = [
+  {id:"1on1-single", name:"Single 1-on-1", sessions:1, price:65, rate:"$65/session", save:null, highlight:false, desc:"One private session. Full focus, no group."},
+  {id:"1on1-4",      name:"4 Private Sessions", sessions:4, price:240, rate:"$60/session", save:"Save $20", highlight:true, desc:"Four weeks of dedicated 1-on-1 work."},
 ];
 
 export const AGE_COLORS = {
@@ -78,16 +89,19 @@ export const AGE_COLORS = {
   "9-11":{bg:"#1c160c",border:C.silver,text:C.silver,badge:"#1a181c"},
 };
 
-// Helper: get max players for a specific session (falls back to MAX_PLAYERS)
+// Helper: get max players for a session — works for both group and private
 export function sessMax(dayNum, sessId){
-  const s = DAY_SCHEDULE[dayNum]?.sessions?.find(s=>s.id===sessId);
+  const sched = DAY_SCHEDULE[dayNum] || PRIVATE_SCHEDULE[dayNum];
+  const s = sched?.sessions?.find(s=>s.id===sessId);
   return s?.maxPlayers ?? MAX_PLAYERS;
 }
+
 export const SKILL_COLORS = {
   "The Furnace":  {color:C.red,bg:"#1f0a05"},
   "The Tempering":{color:C.silver,bg:"#1a181c"},
 };
 
+// Group session dates (Mon/Wed/Fri)
 export function getDates(weeks=8){
   const dates=[],today=new Date();
   today.setHours(0,0,0,0);
@@ -98,7 +112,19 @@ export function getDates(weeks=8){
   }
   return dates;
 }
-export function getPrivateDates(){ return []; }
+
+// Saturday 1-on-1 dates
+export function getPrivateDates(weeks=8){
+  const dates=[],today=new Date();
+  today.setHours(0,0,0,0);
+  for(let i=0;i<weeks*7;i++){
+    const d=new Date(today);
+    d.setDate(today.getDate()+i+1);
+    if(d.getDay()===6) dates.push(d);
+  }
+  return dates;
+}
+
 export function fmtDate(d){ return d.toLocaleDateString("en-US",{weekday:"long",month:"short",day:"numeric"}); }
 export function dKey(d){ return d.toISOString().split("T")[0]; }
 
