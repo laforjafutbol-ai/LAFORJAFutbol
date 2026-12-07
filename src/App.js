@@ -652,6 +652,7 @@ function BookPage({spotsLeft,addBooking,addInquiry,bookings,inquiries,isBlocked,
   const [selDate,setSelDate]   = useState(null);
   const [selSess,setSelSess]   = useState(null);
   const [form,setForm]         = useState({name:"",email:"",phone:"",notes:""});
+  const [intake,setIntake]     = useState({position:"",age:"",team:"",foot:"",improve:"",goals:"",injuries:"",focus:[],firstTouch:5,shooting:5,weakFoot:5});
   const [waiverAgreed,setWaiverAgreed] = useState(false);
   const [bookingLoading,setBookingLoading] = useState(false);
   const [myBookings,setMyBookings] = useState([]);
@@ -724,7 +725,7 @@ function BookPage({spotsLeft,addBooking,addInquiry,bookings,inquiries,isBlocked,
     }catch(e){ console.error("Checkout fetch error:",e); setBookingLoading(false); }
   }
 
-  function reset(){ setStep(0);setSelPkg(null);setSelDate(null);setSelSess(null);setSelDates([]);setForm({name:"",email:"",phone:"",notes:""});setMyBookings([]);setWaiverAgreed(false);setSelPlayerIds([]);setCount(1);setBookingType("group"); }
+  function reset(){ setStep(0);setSelPkg(null);setSelDate(null);setSelSess(null);setSelDates([]);setForm({name:"",email:"",phone:"",notes:""});setIntake({position:"",age:"",team:"",foot:"",improve:"",goals:"",injuries:"",focus:[],firstTouch:5,shooting:5,weakFoot:5});setMyBookings([]);setWaiverAgreed(false);setSelPlayerIds([]);setCount(1);setBookingType("group"); }
 
   async function doBook(paymentMethod="card"){
     setBookingLoading(true);
@@ -759,6 +760,7 @@ function BookPage({spotsLeft,addBooking,addInquiry,bookings,inquiries,isBlocked,
       ...(playerPosition?{position:playerPosition}:{}),
       ...(playerLeague?{league:playerLeague}:{}),
       ...(playerAgeGroup?{ageGroup:playerAgeGroup}:{}),
+      ...(isPrivateMode?{intake}:{}),
     };
     const saveFn = isPrivateMode ? addInquiry : addBooking;
     let refs = [];
@@ -809,13 +811,21 @@ function BookPage({spotsLeft,addBooking,addInquiry,bookings,inquiries,isBlocked,
       )}
 
       {step>0&&step<3&&(
-        <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:8,marginBottom:28}}>
-          {["Pick a Date","Your Details","Confirmed"].map((s,i)=>(
-            <div key={i}>
-              <div style={{height:2,borderRadius:2,marginBottom:5,background:step>i+1?C.silver:step===i+1?C.silverBright:C.cardBorder}}/>
-              <div style={{fontSize:"clamp(7px,2vw,9px)",letterSpacing:1,color:step===i+1?C.silver:C.textDim,fontFamily:D.body,textTransform:"uppercase"}}>{s}</div>
-            </div>
-          ))}
+        <div style={{display:"grid",gridTemplateColumns:isPrivateMode?"repeat(4,1fr)":"repeat(3,1fr)",gap:8,marginBottom:28}}>
+          {(isPrivateMode
+            ? ["Pick a Date","About You","Your Details","Confirmed"]
+            : ["Pick a Date","Your Details","Confirmed"]
+          ).map((s,i)=>{
+            const stepNums = isPrivateMode ? [1,1.5,2,3] : [1,2,3];
+            const active = step===stepNums[i];
+            const done = step>stepNums[i]||(step===1.5&&stepNums[i]===1)||(step===2&&stepNums[i]<=1.5)||(step===3&&stepNums[i]<=2);
+            return(
+              <div key={i}>
+                <div style={{height:2,borderRadius:2,marginBottom:5,background:done?C.silver:active?C.silverBright:C.cardBorder}}/>
+                <div style={{fontSize:"clamp(7px,2vw,9px)",letterSpacing:1,color:active?C.silver:C.textDim,fontFamily:D.body,textTransform:"uppercase"}}>{s}</div>
+              </div>
+            );
+          })}
         </div>
       )}
 
@@ -943,7 +953,109 @@ function BookPage({spotsLeft,addBooking,addInquiry,bookings,inquiries,isBlocked,
           </div>
           <div style={{marginTop:16,display:"flex",gap:10}}>
             <GB onClick={()=>setStep(0)}>← Back</GB>
-            <AB onClick={()=>setStep(2)} disabled={!canNext1}>{isPackage ? selDates.length===needed ? "Continue →" : `Select ${needed-selDates.length} more…` : "Continue →"}</AB>
+            <AB onClick={()=>isPrivateMode?setStep(1.5):setStep(2)} disabled={!canNext1}>{isPackage ? selDates.length===needed ? "Continue →" : `Select ${needed-selDates.length} more…` : "Continue →"}</AB>
+          </div>
+        </div>
+      )}
+
+      {step===1.5&&(
+        <div>
+          <div style={{marginBottom:24}}>
+            <div style={{fontSize:9,letterSpacing:4,color:C.silver,textTransform:"uppercase",fontFamily:D.body,marginBottom:6}}>The Tempering · Player Profile</div>
+            <div style={{fontSize:13,color:C.textMid,fontFamily:D.body,lineHeight:1.8}}>Help Carlos prepare a session built around you. The more you share, the better it gets.</div>
+          </div>
+
+          <div style={{display:"grid",gap:16}}>
+            {/* Row 1: Position + Age */}
+            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12}}>
+              <div>
+                <div style={{fontSize:9,letterSpacing:2,color:C.silver,textTransform:"uppercase",fontFamily:D.body,marginBottom:7}}>Position</div>
+                <select value={intake.position} onChange={e=>setIntake(f=>({...f,position:e.target.value}))} style={{...IS,fontSize:13}}>
+                  <option value="">Select…</option>
+                  {["GK","CB","RB","LB","CDM","CM","CAM","LW","RW","ST"].map(p=><option key={p} value={p}>{p}</option>)}
+                </select>
+              </div>
+              <div>
+                <div style={{fontSize:9,letterSpacing:2,color:C.silver,textTransform:"uppercase",fontFamily:D.body,marginBottom:7}}>Age</div>
+                <input value={intake.age} onChange={e=>setIntake(f=>({...f,age:e.target.value}))} placeholder="e.g. 14" style={{...IS,fontSize:13}}/>
+              </div>
+            </div>
+
+            {/* Row 2: Team + Dominant Foot */}
+            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12}}>
+              <div>
+                <div style={{fontSize:9,letterSpacing:2,color:C.silver,textTransform:"uppercase",fontFamily:D.body,marginBottom:7}}>Current Team</div>
+                <input value={intake.team} onChange={e=>setIntake(f=>({...f,team:e.target.value}))} placeholder="e.g. JIYSC U15" style={{...IS,fontSize:13}}/>
+              </div>
+              <div>
+                <div style={{fontSize:9,letterSpacing:2,color:C.silver,textTransform:"uppercase",fontFamily:D.body,marginBottom:7}}>Dominant Foot</div>
+                <select value={intake.foot} onChange={e=>setIntake(f=>({...f,foot:e.target.value}))} style={{...IS,fontSize:13}}>
+                  <option value="">Select…</option>
+                  {["Right","Left","Both"].map(f=><option key={f} value={f}>{f}</option>)}
+                </select>
+              </div>
+            </div>
+
+            {/* Sliders */}
+            {[
+              {key:"firstTouch",label:"First Touch / Ball Control"},
+              {key:"shooting",label:"Finishing / Shooting"},
+              {key:"weakFoot",label:"Weak Foot"},
+            ].map(({key,label})=>(
+              <div key={key}>
+                <div style={{display:"flex",justifyContent:"space-between",alignItems:"baseline",marginBottom:5}}>
+                  <div style={{fontSize:9,letterSpacing:2,color:C.silver,textTransform:"uppercase",fontFamily:D.body}}>{label}</div>
+                  <div style={{fontFamily:D.display,fontSize:22,color:C.red,lineHeight:1}}>{intake[key]}</div>
+                </div>
+                <div style={{display:"flex",justifyContent:"space-between",marginBottom:5}}>
+                  <span style={{fontSize:9,color:C.textDim,fontFamily:D.body}}>1 — Needs Work</span>
+                  <span style={{fontSize:9,color:C.textDim,fontFamily:D.body}}>10 — Elite</span>
+                </div>
+                <input type="range" min={1} max={10} value={intake[key]}
+                  onChange={e=>setIntake(f=>({...f,[key]:Number(e.target.value)}))}
+                  style={{width:"100%",accentColor:C.red,cursor:"pointer"}}/>
+              </div>
+            ))}
+
+            {/* Focus areas */}
+            <div>
+              <div style={{fontSize:9,letterSpacing:2,color:C.silver,textTransform:"uppercase",fontFamily:D.body,marginBottom:10}}>Focus Areas <span style={{color:C.textDim,textTransform:"none",letterSpacing:0}}>(pick all that apply)</span></div>
+              <div style={{display:"flex",flexWrap:"wrap",gap:8}}>
+                {["First touch","Dribbling / 1v1","Finishing","Weak foot","Short passing","Long passing","Defending","Off-ball movement","Transitions","Set pieces"].map(f=>{
+                  const on=intake.focus.includes(f);
+                  return(
+                    <button key={f} type="button"
+                      onClick={()=>setIntake(p=>({...p,focus:on?p.focus.filter(x=>x!==f):[...p.focus,f]}))}
+                      style={{padding:"6px 12px",background:on?"#1f0a05":C.card,border:`1px solid ${on?C.red:"#2a2a35"}`,borderRadius:20,color:on?C.red:C.textMid,fontSize:10,fontFamily:D.body,cursor:"pointer",letterSpacing:.5,transition:"all .15s"}}>
+                      {f}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* #1 Improve */}
+            <div>
+              <div style={{fontSize:9,letterSpacing:2,color:C.silver,textTransform:"uppercase",fontFamily:D.body,marginBottom:7}}>#1 Thing to Improve</div>
+              <input value={intake.improve} onChange={e=>setIntake(f=>({...f,improve:e.target.value}))} placeholder="e.g. Finishing with my weak foot under pressure" style={{...IS,fontSize:13}}/>
+            </div>
+
+            {/* Goals */}
+            <div>
+              <div style={{fontSize:9,letterSpacing:2,color:C.silver,textTransform:"uppercase",fontFamily:D.body,marginBottom:7}}>Your Goals</div>
+              <textarea value={intake.goals} onChange={e=>setIntake(f=>({...f,goals:e.target.value}))} placeholder="Short and long term — what are you working toward?" rows={3} style={{...IS,fontSize:13,resize:"none"}}/>
+            </div>
+
+            {/* Injuries */}
+            <div>
+              <div style={{fontSize:9,letterSpacing:2,color:C.silver,textTransform:"uppercase",fontFamily:D.body,marginBottom:7}}>Injuries / Limitations <span style={{color:C.textDim,textTransform:"none",letterSpacing:0,fontSize:9}}>(optional)</span></div>
+              <input value={intake.injuries} onChange={e=>setIntake(f=>({...f,injuries:e.target.value}))} placeholder="None, or describe anything we should know" style={{...IS,fontSize:13}}/>
+            </div>
+          </div>
+
+          <div style={{marginTop:22,display:"flex",gap:10}}>
+            <GB onClick={()=>setStep(1)}>← Back</GB>
+            <AB onClick={()=>setStep(2)} disabled={!intake.improve||!intake.goals}>Continue →</AB>
           </div>
         </div>
       )}
@@ -1090,6 +1202,26 @@ function BookPage({spotsLeft,addBooking,addInquiry,bookings,inquiries,isBlocked,
               {label:"Session",value:isPrivateMode?"⚒️ The Tempering":"🔥 The Furnace"},
               {label:"Players",value:`${effectiveCount} player${effectiveCount>1?"s":""}`},
             ]}/>
+          )}
+
+          {isPrivateMode&&intake.improve&&(
+            <div style={{background:"#0a0a10",border:`1px solid ${C.silver}22`,borderRadius:12,padding:"16px 20px",marginBottom:16}}>
+              <div style={{fontSize:9,letterSpacing:3,color:C.silver,textTransform:"uppercase",fontFamily:D.body,marginBottom:12}}>Your Player Profile · Sent to Coach</div>
+              {[
+                intake.position&&{label:"Position",value:`${intake.position}${intake.foot?" · "+intake.foot+" foot":""}`},
+                intake.age&&{label:"Age",value:intake.age},
+                intake.team&&{label:"Team",value:intake.team},
+                (intake.focus&&intake.focus.length>0)&&{label:"Focus",value:intake.focus.join(", ")},
+                {label:"#1 Goal",value:intake.improve},
+                {label:"Goals",value:intake.goals},
+                intake.injuries&&{label:"Physical Notes",value:intake.injuries},
+              ].filter(Boolean).map((r,i)=>(
+                <div key={i} style={{display:"flex",gap:12,marginBottom:6,flexWrap:"wrap"}}>
+                  <span style={{fontSize:9,color:C.textDim,fontFamily:D.body,minWidth:80,letterSpacing:1,textTransform:"uppercase"}}>{r.label}</span>
+                  <span style={{fontSize:11,color:C.textMid,fontFamily:D.body,flex:1}}>{r.value}</span>
+                </div>
+              ))}
+            </div>
           )}
 
           {!STRIPE_ENABLED&&(
