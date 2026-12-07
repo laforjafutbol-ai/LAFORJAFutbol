@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { db, auth, googleProvider } from "./firebase";
 import { collection, onSnapshot, addDoc, updateDoc, deleteDoc, doc, query, where } from "firebase/firestore";
 import { onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signInWithPopup, signOut, updateProfile, sendPasswordResetEmail } from "firebase/auth";
-import { C, D, BRAND, MAX_PLAYERS, PRICE_GROUP, POSITIONS, DAY_SCHEDULE, COACH_DAYS, dKey, fmtDate, getDates, callEmailAPI, IS, SH, FL, SC, AB, GB } from "./constants";
+import { C, D, BRAND, MAX_PLAYERS, PRICE_GROUP, POSITIONS, DAY_SCHEDULE, PRIVATE_SCHEDULE, COACH_DAYS, dKey, fmtDate, getDates, getPrivateDates, callEmailAPI, IS, SH, FL, SC, AB, GB } from "./constants";
 
 // ── AUTH PAGE ─────────────────────────────────────────────
 export function AuthPage({setPage,authChecked,user}){
@@ -226,7 +226,11 @@ export function AccountPage({setPage,user,authChecked,bookings,inquiries,getDate
     setReschedLoading(false);
   }
 
-  const availDates = getDates(8);
+  // Use the right date set based on session type
+  const isPrivate = rescheduleSession?._coll==="inquiries" || rescheduleSession?.type==="1on1";
+  const availDates = rescheduleSession
+    ? (isPrivate ? getPrivateDates(8) : getDates(8))
+    : getDates(8);
 
   // Status badge helper
   function statusBadge(status){
@@ -296,7 +300,7 @@ export function AccountPage({setPage,user,authChecked,bookings,inquiries,getDate
         <div style={{background:"linear-gradient(160deg,#140e08,#0e0a06)",border:"1px solid #2e1e0e",borderRadius:14,padding:"32px 22px",marginBottom:24,textAlign:"center"}}>
           <div style={{fontSize:11,letterSpacing:4,color:"#a07055",textTransform:"uppercase",fontFamily:D.body,marginBottom:16}}>No upcoming sessions</div>
           <div style={{fontSize:26,fontWeight:700,color:C.white,fontFamily:D.display,marginBottom:8}}>Ready to train?</div>
-          <div style={{fontSize:11,color:"#a07055",fontFamily:D.body,marginBottom:24}}>Fridays · James Island · Small groups, max 5</div>
+          <div style={{fontSize:11,color:"#a07055",fontFamily:D.body,marginBottom:24}}>Mon · Wed · Fri · Saturdays · James Island · Small groups, max 5</div>
           <button onClick={()=>setPage("book")} style={{background:`linear-gradient(135deg,#e83820,#c02810)`,border:`1px solid rgba(255,100,60,0.4)`,color:C.white,borderRadius:9,padding:"13px 32px",fontSize:10,letterSpacing:3,textTransform:"uppercase",cursor:"pointer",fontFamily:D.body,fontWeight:600,boxShadow:"0 4px 20px rgba(255,77,46,0.3)"}}>Book a Session →</button>
         </div>
       )}
@@ -402,11 +406,13 @@ export function AccountPage({setPage,user,authChecked,bookings,inquiries,getDate
             <div style={{fontSize:11,color:"#a07055",fontFamily:D.body,marginBottom:18,padding:"10px 14px",background:"#0a0806",borderRadius:8,border:"1px solid #2e1e0e"}}>
               Moving: <strong style={{color:C.white}}>{rescheduleSession.dateLabel} · {rescheduleSession._time}</strong>
             </div>
-            <div style={{fontSize:9,letterSpacing:3,color:"#a07055",textTransform:"uppercase",fontFamily:D.body,marginBottom:12}}>Pick a New Friday</div>
+            <div style={{fontSize:9,letterSpacing:3,color:"#a07055",textTransform:"uppercase",fontFamily:D.body,marginBottom:12}}>
+              {isPrivate ? "Pick a New Saturday" : "Pick a New Date"}
+            </div>
             <div style={{display:"grid",gap:8,marginBottom:18}}>
               {availDates.map((d,i)=>{
                 if(dKey(d)===rescheduleSession.dateKey) return null;
-                const sched=DAY_SCHEDULE[d.getDay()];
+                const sched=DAY_SCHEDULE[d.getDay()]||PRIVATE_SCHEDULE[d.getDay()];
                 const isSelDate=reschedDate&&dKey(reschedDate)===dKey(d);
                 return(
                   <div key={i} style={{background:isSelDate?"rgba(232,56,32,0.06)":"#0a0806",border:`1px solid ${isSelDate?C.red:"#2e1e0e"}`,borderRadius:10,padding:"12px 14px"}}>
