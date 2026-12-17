@@ -1137,6 +1137,16 @@ function BookPage({spotsLeft,addBooking,addInquiry,bookings,inquiries,isBlocked,
 
       {step===2&&(
         <div>
+          {selPkg?.camp&&(
+            <div style={{background:"linear-gradient(135deg,#1f0a05,#141416)",border:`1px solid ${C.red}`,borderRadius:14,padding:"18px 20px",marginBottom:20,fontFamily:D.body}}>
+              <div style={{fontSize:9,letterSpacing:3,color:C.red,textTransform:"uppercase",marginBottom:8,fontWeight:700}}>Winter Session · Ages U13–U16</div>
+              <div style={{fontSize:18,fontWeight:600,color:C.white,fontFamily:D.display,marginBottom:4}}>Three coaches. Three days. No wasted reps.</div>
+              <div style={{fontSize:11,color:C.textMid,marginBottom:10}}>Mon–Wed, Dec 21–23 · 3:00–5:00 PM (arrive by 2:30) · $100 for all 3 days</div>
+              <p style={{margin:"0 0 8px",fontSize:12,color:C.textMid,lineHeight:1.8}}>This isn't a camp where kids stand in lines. It's three days of real work with three coaches on the field: Coach Carlos, Coach Waldo Jr. and Coach Waldo Sr.</p>
+              <p style={{margin:"0 0 8px",fontSize:12,color:C.textMid,lineHeight:1.8}}>We start with individual technique, so every player works on their own touch and details. Then we sharpen their skills and finishing, rep after rep, until it feels natural. We finish every day with open play, where players take everything they just learned and use it freely, the way it happens in a real game.</p>
+              <p style={{margin:0,fontSize:12,color:C.white,lineHeight:1.8,fontWeight:600}}>Come ready to work. Leave a better player.</p>
+            </div>
+          )}
           {isPackage?(
             <div style={{background:C.card,border:`1px solid ${C.cardBorder}`,borderRadius:14,overflow:"hidden",marginBottom:20}}>
               <div style={{padding:"10px 18px",borderBottom:`1px solid ${C.cardBorder}`,fontSize:9,letterSpacing:3,color:C.silver,textTransform:"uppercase",fontFamily:D.body}}>{selPkg.name} Summary</div>
