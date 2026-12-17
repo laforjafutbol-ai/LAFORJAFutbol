@@ -225,7 +225,6 @@ export function Dashboard({bookings,inquiries,confirmBooking,removeBooking,sendR
         {/* 3-Day Training roster (Dec 21-23) — everyone who signed up */}
         {(()=>{
           const camp = allSessions.filter(s=>s.sessId==="w1");
-          if(camp.length===0) return null;
           const groups = {};
           camp.forEach(b=>{
             const gid = b.packageGroupId || (b.email||"")+"|"+(b.name||"");
@@ -249,6 +248,7 @@ export function Dashboard({bookings,inquiries,confirmBooking,removeBooking,sendR
                 <div style={{width:`${pct}%`,height:"100%",background:C.red,borderRadius:6}}/>
               </div>
               <div style={{fontSize:10,color:C.textMid,fontFamily:D.body,marginBottom:12}}>{paidPlayers} paid · {players-paidPlayers} awaiting payment · {regs.length} sign-up{regs.length!==1?"s":""}</div>
+              {regs.length===0&&<div style={{fontSize:12,color:C.textDim,fontFamily:D.body,padding:"6px 0"}}>No sign-ups yet. They'll show up here as soon as someone signs up.</div>}
               <div style={{display:"grid",gap:8}}>
                 {regs.map(r=>(
                   <div key={r.gid} style={{background:"rgba(0,0,0,0.25)",border:`1px solid ${C.cardBorder}`,borderRadius:8,padding:"10px 12px",display:"flex",justifyContent:"space-between",alignItems:"center",gap:10,flexWrap:"wrap"}}>
