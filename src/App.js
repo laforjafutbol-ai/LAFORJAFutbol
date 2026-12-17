@@ -183,7 +183,7 @@ export default function App(){
       )}
 
       <div style={{paddingTop:60}}>
-        {page==="home"      && <HomePage setPage={setPage} user={user}/>}
+        {page==="home"      && <HomePage setPage={setPage} user={user} spotsLeft={spotsLeft}/>}
         {page==="about"     && <AboutPage setPage={setPage}/>}
         {page==="book"      && <BookPage spotsLeft={spotsLeft} addBooking={addBooking} addInquiry={addInquiry} bookings={bookings} inquiries={inquiries} isBlocked={isBlocked} user={user} setPage={setPage}/>}
         {page==="packages"  && <PackagesPage setPage={setPage}/>}
@@ -262,7 +262,11 @@ function EmberCanvas(){
 }
 
 // ── HOME PAGE ─────────────────────────────────────────────
-function HomePage({setPage,user}){
+function HomePage({setPage,user,spotsLeft}){
+  const winterOpen = new Date() < new Date(2026,11,21,15,0);
+  const wLeft = Math.min(...[21,22,23].map(n=>spotsLeft(dKey(new Date(2026,11,n)),"w1")));
+  const wFilled = Math.max(0,Math.min(25,25-wLeft)), wHot = wLeft>0&&wLeft<=5, wFull = wLeft<=0;
+  function goWinter(){ try{ window.history.replaceState(null,"","/?winter"); }catch(e){} setPage("book"); }
   return(
     <div>
       {/* Hero */}
@@ -291,6 +295,25 @@ function HomePage({setPage,user}){
           <h1 style={{margin:"0 0 10px",fontFamily:D.display,fontWeight:700,fontSize:"clamp(48px,9vw,80px)",letterSpacing:8,textTransform:"uppercase",color:C.white,lineHeight:1,textShadow:`0 0 60px rgba(255,77,46,0.35),0 2px 4px rgba(0,0,0,0.8)`}}>La Forja</h1>
           <p style={{fontSize:11,letterSpacing:6,color:"#a08878",marginBottom:14,textTransform:"uppercase",fontFamily:D.body}}>{BRAND.tagline}</p>
           <p style={{fontSize:15,color:C.textMid,marginBottom:48,maxWidth:480,lineHeight:2,fontFamily:D.display,fontStyle:"italic"}}>Pure technique. Zero filler. Every session is built around perfecting the details that make the difference on game day — first touch, decision making, 1v1 dominance, and composure under pressure.</p>
+          {winterOpen&&(
+            <div style={{maxWidth:460,margin:"0 auto 32px",background:"rgba(31,10,5,0.85)",border:`1px solid ${C.red}`,borderRadius:14,padding:"16px 20px",textAlign:"left"}}>
+              <div style={{fontSize:9,letterSpacing:3,color:C.red,textTransform:"uppercase",fontFamily:D.body,fontWeight:700,marginBottom:6}}>Winter Session · Ages U13–U16</div>
+              <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,flexWrap:"wrap"}}>
+                <div>
+                  <div style={{fontSize:18,fontWeight:600,color:C.white,fontFamily:D.display}}>Mon · Tue · Wed — Dec 21–23</div>
+                  <div style={{fontSize:11,color:C.textMid,fontFamily:D.body,marginTop:2}}>3:00 – 5:00 PM · $100 for all 3 days</div>
+                </div>
+                <button disabled={wFull} onClick={goWinter} style={{background:wFull?"#2a2a35":`linear-gradient(135deg,${C.red},${C.redDim})`,border:"none",color:C.white,borderRadius:9,padding:"10px 18px",fontSize:10,letterSpacing:2,textTransform:"uppercase",cursor:wFull?"not-allowed":"pointer",fontFamily:D.body,fontWeight:700,whiteSpace:"nowrap"}}>{wFull?"Sold Out":"Sign Up →"}</button>
+              </div>
+              <div style={{marginTop:12}}>
+                {wHot&&<div style={{fontSize:11,letterSpacing:3,fontWeight:700,color:C.red,textTransform:"uppercase",fontFamily:D.body,marginBottom:6}}>🔥 Book now — only {wLeft} spot{wLeft>1?"s":""} left!</div>}
+                <div style={{height:7,borderRadius:6,background:"#2a2a35",overflow:"hidden"}} role="progressbar" aria-valuemin={0} aria-valuemax={25} aria-valuenow={wFilled} aria-label="Spots filled">
+                  <div style={{width:`${Math.round(wFilled/25*100)}%`,height:"100%",borderRadius:6,background:wHot||wFull?C.red:`linear-gradient(90deg,${C.silver},${C.red})`}}/>
+                </div>
+                <div style={{fontSize:10,color:C.textMid,fontFamily:D.body,marginTop:5}}>{wFilled} of 25 spots filled</div>
+              </div>
+            </div>
+          )}
           <div style={{display:"flex",gap:12,flexWrap:"wrap",justifyContent:"center"}}>
             <button onClick={()=>setPage("book")} style={{background:`linear-gradient(135deg,#e83820,#c02810)`,border:`1px solid rgba(255,100,60,0.5)`,color:C.white,borderRadius:10,padding:"14px 40px",fontSize:11,letterSpacing:4,textTransform:"uppercase",cursor:"pointer",boxShadow:`0 8px 40px rgba(255,77,46,0.6),0 0 0 1px rgba(255,77,46,0.15)`,fontFamily:D.body,fontWeight:600}}>Book a Session</button>
             <button onClick={()=>setPage("about")} style={{background:"rgba(255,255,255,0.03)",border:`1px solid rgba(160,130,100,0.25)`,color:"#a08878",borderRadius:10,padding:"14px 40px",fontSize:11,letterSpacing:4,textTransform:"uppercase",cursor:"pointer",fontFamily:D.body}}>About the Program</button>
