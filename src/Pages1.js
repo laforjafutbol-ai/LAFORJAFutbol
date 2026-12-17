@@ -15,6 +15,8 @@ function resolveTime(sessId, storedTime){
 export function Dashboard({bookings,inquiries,confirmBooking,removeBooking,sendReminderEmail,blocked,blockSession,spotsLeft,getDates,getPrivateDates}){
   const [pw,setPw]           = useState("");
   const [auth,setAuth]       = useState(false);
+  const [loginErr,setLoginErr] = useState("");
+  const [loginBusy,setLoginBusy] = useState(false);
   const [noteId,setNoteId]   = useState(null);
   const [noteText,setNoteText] = useState("");
   const [noteColl,setNoteColl] = useState("bookings");
@@ -44,6 +46,21 @@ export function Dashboard({bookings,inquiries,confirmBooking,removeBooking,sendR
     return unsub;
   },[auth]);
 
+  async function doLogin(){
+    if(pw!==BRAND.coachPw){ setLoginErr("Wrong password"); return; }
+    setLoginBusy(true); setLoginErr("");
+    try{
+      await signInWithEmailAndPassword(getAuth(), BRAND.coachEmail||"ccepeda737@gmail.com", BRAND.coachFirebasePw||pw);
+    }catch(e){
+      // Firebase Auth failed — still allow dashboard access via local pw check
+      // but Firestore writes will only work if rules allow unauthenticated writes
+      // or if the coach is already signed in from another tab
+      console.warn("Firebase sign-in failed, proceeding with local auth:", e.code);
+    }
+    setAuth(true);
+    setLoginBusy(false);
+  }
+
   if(!auth) return(
     <div style={{minHeight:"100vh",display:"flex",alignItems:"center",justifyContent:"center",background:C.black}}>
       <div style={{width:320,padding:32,background:C.card,border:`1px solid ${C.cardBorder}`,borderRadius:16}}>
@@ -53,11 +70,12 @@ export function Dashboard({bookings,inquiries,confirmBooking,removeBooking,sendR
           <div style={{fontSize:11,color:C.textDim,fontFamily:D.body,marginTop:4}}>La Forja · Restricted Access</div>
         </div>
         <input type="password" placeholder="Password" value={pw} onChange={e=>setPw(e.target.value)}
-          onKeyDown={e=>{ if(e.key==="Enter"&&pw===BRAND.coachPw){ signInWithEmailAndPassword(getAuth(),"ccepeda737@gmail.com",pw).catch(()=>{}); setAuth(true); } }}
+          onKeyDown={e=>{ if(e.key==="Enter") doLogin(); }}
           style={{...IS,marginBottom:12,textAlign:"center",fontSize:16,letterSpacing:4}}/>
-        <button onClick={()=>{ if(pw===BRAND.coachPw){ signInWithEmailAndPassword(getAuth(),"ccepeda737@gmail.com",pw).catch(()=>{}); setAuth(true); } else alert("Wrong password"); }}
-          style={{width:"100%",background:`linear-gradient(135deg,${C.red},${C.redDim})`,border:"none",borderRadius:10,padding:"13px",color:C.white,fontSize:11,letterSpacing:3,textTransform:"uppercase",cursor:"pointer",fontFamily:D.body,fontWeight:600}}>
-          Enter
+        {loginErr&&<div style={{fontSize:11,color:C.red,fontFamily:D.body,marginBottom:8,textAlign:"center"}}>{loginErr}</div>}
+        <button onClick={doLogin} disabled={loginBusy}
+          style={{width:"100%",background:`linear-gradient(135deg,${C.red},${C.redDim})`,border:"none",borderRadius:10,padding:"13px",color:C.white,fontSize:11,letterSpacing:3,textTransform:"uppercase",cursor:loginBusy?"wait":"pointer",fontFamily:D.body,fontWeight:600}}>
+          {loginBusy?"Signing in…":"Enter"}
         </button>
       </div>
     </div>
@@ -203,6 +221,54 @@ export function Dashboard({bookings,inquiries,confirmBooking,removeBooking,sendR
             </div>
           ))}
         </div>
+
+        {/* 3-Day Training roster (Dec 21-23) — everyone who signed up */}
+        {(()=>{
+          const camp = allSessions.filter(s=>s.sessId==="w1");
+          if(camp.length===0) return null;
+          const groups = {};
+          camp.forEach(b=>{
+            const gid = b.packageGroupId || (b.email||"")+"|"+(b.name||"");
+            if(!groups[gid]) groups[gid] = {gid, name:b.name, email:b.email, phone:b.phone, count:b.count||1, createdAt:b.createdAt||"", docs:[]};
+            groups[gid].docs.push(b);
+            if((b.createdAt||"")>groups[gid].createdAt) groups[gid].createdAt=b.createdAt;
+          });
+          const regs = Object.values(groups).map(g=>({...g, paid:g.docs.every(d=>d.status==="confirmed"), method:g.docs[0].paymentMethod})).sort((a,b)=>(b.createdAt||"").localeCompare(a.createdAt||""));
+          const firstDay = dKey(new Date(2026,11,21));
+          const players = camp.filter(s=>s.dateKey===firstDay).reduce((n,s)=>n+(s.count||1),0);
+          const paidPlayers = camp.filter(s=>s.dateKey===firstDay&&s.status==="confirmed").reduce((n,s)=>n+(s.count||1),0);
+          const pct = Math.min(100,Math.round(players/25*100));
+          const dayOf = ts => ts && (Date.now()-new Date(ts).getTime() < 86400000);
+          return(
+            <div style={{background:"linear-gradient(135deg,#1f0a05,#141416)",border:`1px solid ${C.red}`,borderRadius:12,padding:"16px 18px",marginBottom:20}}>
+              <div style={{display:"flex",justifyContent:"space-between",alignItems:"baseline",flexWrap:"wrap",gap:8,marginBottom:10}}>
+                <div style={{fontSize:9,letterSpacing:3,color:C.red,textTransform:"uppercase",fontFamily:D.body,fontWeight:700}}>3-Day Training · Dec 21–23 · U13–U16</div>
+                <div style={{fontFamily:D.display,fontSize:22,fontWeight:700,color:C.white}}>{players}<span style={{fontSize:13,color:C.textMid}}> / 25 players</span></div>
+              </div>
+              <div style={{height:7,borderRadius:6,background:"#2a2a35",overflow:"hidden",marginBottom:6}}>
+                <div style={{width:`${pct}%`,height:"100%",background:C.red,borderRadius:6}}/>
+              </div>
+              <div style={{fontSize:10,color:C.textMid,fontFamily:D.body,marginBottom:12}}>{paidPlayers} paid · {players-paidPlayers} awaiting payment · {regs.length} sign-up{regs.length!==1?"s":""}</div>
+              <div style={{display:"grid",gap:8}}>
+                {regs.map(r=>(
+                  <div key={r.gid} style={{background:"rgba(0,0,0,0.25)",border:`1px solid ${C.cardBorder}`,borderRadius:8,padding:"10px 12px",display:"flex",justifyContent:"space-between",alignItems:"center",gap:10,flexWrap:"wrap"}}>
+                    <div style={{minWidth:160}}>
+                      <div style={{fontSize:13,fontWeight:600,color:C.white,fontFamily:D.body}}>{r.name||"(no name)"}{dayOf(r.createdAt)&&<span style={{marginLeft:8,fontSize:8,letterSpacing:2,color:C.red,fontWeight:700}}>NEW</span>}</div>
+                      <div style={{display:"flex",gap:10,flexWrap:"wrap",marginTop:3}}>
+                        {r.email&&<a href={`mailto:${r.email}`} style={{fontSize:10,color:C.textDim,fontFamily:D.body,textDecoration:"none"}}>✉ {r.email}</a>}
+                        {r.phone&&<a href={`tel:${r.phone}`} style={{fontSize:10,color:C.textDim,fontFamily:D.body,textDecoration:"none"}}>📞 {r.phone}</a>}
+                      </div>
+                    </div>
+                    <div style={{display:"flex",alignItems:"center",gap:10}}>
+                      <span style={{fontSize:10,color:C.textMid,fontFamily:D.body}}>{r.count} player{r.count>1?"s":""}</span>
+                      <span style={{fontSize:9,letterSpacing:1,fontWeight:700,textTransform:"uppercase",fontFamily:D.body,padding:"3px 9px",borderRadius:6,color:r.paid?C.green:"#c9a84c",border:`1px solid ${r.paid?C.green:"#c9a84c"}55`}}>{r.paid?(r.method==="cash"?"Cash":"Paid"):"Awaiting payment"}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          );
+        })()}
 
         {/* Fill Rates — Group (Mon/Wed/Fri) + Private (Saturday) */}
         <div style={{background:C.card,border:`1px solid ${C.cardBorder}`,borderRadius:12,padding:"16px 18px",marginBottom:20}}>
