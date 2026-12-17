@@ -52,7 +52,7 @@ function CookiesBanner({setPage}){
 }
 
 export default function App(){
-  const [page,setPage]       = useState(()=>{ try{ return /[?&]winter\b/i.test(window.location.search)?"book":"home"; }catch(e){ return "home"; } });
+  const [page,setPage]       = useState(()=>{ try{ return /[?&](forge|winter)\b/i.test(window.location.search)?"book":"home"; }catch(e){ return "home"; } });
   const [user,setUser]       = useState(null);
   const [authChecked,setAuthChecked] = useState(false);
   const [bookings,setBookings] = useState([]);
@@ -266,7 +266,7 @@ function HomePage({setPage,user,spotsLeft}){
   const winterOpen = new Date() < new Date(2026,11,21,15,0);
   const wLeft = Math.min(...[21,22,23].map(n=>spotsLeft(dKey(new Date(2026,11,n)),"w1")));
   const wFilled = Math.max(0,Math.min(25,25-wLeft)), wHot = wLeft>0&&wLeft<=5, wFull = wLeft<=0;
-  function goWinter(){ try{ window.history.replaceState(null,"","/?winter"); }catch(e){} setPage("book"); }
+  function goWinter(){ try{ window.history.replaceState(null,"","/?forge"); }catch(e){} setPage("book"); }
   return(
     <div>
       {/* Hero */}
@@ -297,13 +297,19 @@ function HomePage({setPage,user,spotsLeft}){
           <p style={{fontSize:15,color:C.textMid,marginBottom:48,maxWidth:480,lineHeight:2,fontFamily:D.display,fontStyle:"italic"}}>Pure technique. Zero filler. Every session is built around perfecting the details that make the difference on game day — first touch, decision making, 1v1 dominance, and composure under pressure.</p>
           {winterOpen&&(
             <div style={{maxWidth:460,margin:"0 auto 32px",background:"rgba(31,10,5,0.85)",border:`1px solid ${C.red}`,borderRadius:14,padding:"16px 20px",textAlign:"left"}}>
-              <div style={{fontSize:9,letterSpacing:3,color:C.red,textTransform:"uppercase",fontFamily:D.body,fontWeight:700,marginBottom:6}}>Winter Session · Ages U13–U16</div>
+              <div style={{fontSize:9,letterSpacing:3,color:C.red,textTransform:"uppercase",fontFamily:D.body,fontWeight:700,marginBottom:6}}>3-Day Training · Ages U13–U16</div>
               <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,flexWrap:"wrap"}}>
                 <div>
                   <div style={{fontSize:18,fontWeight:600,color:C.white,fontFamily:D.display}}>Mon · Tue · Wed — Dec 21–23</div>
-                  <div style={{fontSize:11,color:C.textMid,fontFamily:D.body,marginTop:2}}>3:00 – 5:00 PM · $100 for all 3 days</div>
+                  <div style={{fontSize:11,color:C.textMid,fontFamily:D.body,marginTop:2}}>3:00 – 5:30 PM · $100 for all 3 days</div>
                 </div>
                 <button disabled={wFull} onClick={goWinter} style={{background:wFull?"#2a2a35":`linear-gradient(135deg,${C.red},${C.redDim})`,border:"none",color:C.white,borderRadius:9,padding:"10px 18px",fontSize:10,letterSpacing:2,textTransform:"uppercase",cursor:wFull?"not-allowed":"pointer",fontFamily:D.body,fontWeight:700,whiteSpace:"nowrap"}}>{wFull?"Sold Out":"Sign Up →"}</button>
+              </div>
+<div style={{margin:"12px 0 0",border:`2px solid ${C.red}`,borderRadius:10,padding:"10px 12px",textAlign:"center",background:"rgba(255,77,46,0.06)"}}>
+                <div style={{fontSize:22,fontWeight:700,color:C.white,fontFamily:D.display,letterSpacing:1,textTransform:"uppercase",lineHeight:1.1}}>All 3 coaches. Every day.</div>
+                <div style={{display:"flex",justifyContent:"center",gap:"10px 16px",flexWrap:"wrap",marginTop:8,fontSize:10,letterSpacing:2,fontWeight:700,color:C.red,textTransform:"uppercase",fontFamily:D.body}}>
+                  <span>Coach Carlos</span><span>Coach Waldo Jr.</span><span>Coach Waldo Sr.</span>
+                </div>
               </div>
               <div style={{marginTop:12}}>
                 {wHot&&<div style={{fontSize:11,letterSpacing:3,fontWeight:700,color:C.red,textTransform:"uppercase",fontFamily:D.body,marginBottom:6}}>🔥 Book now — only {wLeft} spot{wLeft>1?"s":""} left!</div>}
@@ -515,28 +521,6 @@ function HomePage({setPage,user,spotsLeft}){
           </div>
         )}
 
-        {/* Winter Camp Teaser */}
-        <div style={{background:"linear-gradient(135deg,#0f0b07,#13100a)",border:`1px solid #2a1f0e`,borderRadius:16,padding:"28px 28px",marginBottom:50,position:"relative",overflow:"hidden"}}>
-          <div style={{position:"absolute",top:0,right:0,width:180,height:180,background:`radial-gradient(circle at top right,#c8a44a18,transparent 70%)`,pointerEvents:"none"}}/>
-          <div style={{display:"flex",alignItems:"flex-start",gap:16,flexWrap:"wrap"}}>
-            <div style={{fontSize:32}}>⛺</div>
-            <div style={{flex:1,minWidth:200}}>
-              <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:8,flexWrap:"wrap"}}>
-                <div style={{fontSize:9,letterSpacing:4,color:"#c8a44a",textTransform:"uppercase",fontFamily:D.body,fontWeight:600}}>Coming Soon</div>
-                <div style={{background:"#c8a44a22",border:"1px solid #c8a44a44",borderRadius:20,padding:"2px 10px",fontSize:8,color:"#c8a44a",letterSpacing:2,fontFamily:D.body,textTransform:"uppercase"}}>Winter 2026</div>
-              </div>
-              <h3 style={{fontSize:22,color:C.white,fontFamily:D.display,fontWeight:600,margin:"0 0 8px",letterSpacing:1}}>La Forja Winter Camp</h3>
-              <p style={{fontSize:12,color:C.textMid,fontFamily:D.body,lineHeight:1.9,margin:0}}>An intensive multi-day training camp during winter break. Full-day sessions focused on technical development, game intelligence, and competing at a higher level. Registration opens soon — create a free account to be notified first.</p>
-            </div>
-            <div style={{display:"flex",flexDirection:"column",gap:10,alignSelf:"center"}}>
-              <div style={{background:"#c8a44a11",border:"1px solid #c8a44a33",borderRadius:10,padding:"12px 20px",textAlign:"center"}}>
-                <div style={{fontSize:9,letterSpacing:3,color:"#c8a44a88",textTransform:"uppercase",fontFamily:D.body,marginBottom:4}}>Status</div>
-                <div style={{fontSize:13,color:"#c8a44a",fontFamily:D.display,fontWeight:600}}>Registration Closed</div>
-                <div style={{fontSize:9,color:C.textDim,fontFamily:D.body,marginTop:2}}>Opening soon</div>
-              </div>
-            </div>
-          </div>
-        </div>
 
       </div>
     </div>
@@ -690,9 +674,9 @@ function BookPage({spotsLeft,addBooking,addInquiry,bookings,inquiries,isBlocked,
   },[user]);
 
   const isPrivateMode = bookingType === "private";
-  // Winter Session (U13-U16): Mon-Wed Dec 21-23 2026, 3-5 PM, $100 for all 3 days, max 20
-  const WINTER_SESS = {id:"w1",label:"Winter Session",time:"3:00 PM – 5:00 PM",ageGroup:"U13 – U16",maxPlayers:25};
-  const WINTER_PKG = {id:"winter",name:"Winter Session · Dec 21–23",sessions:3,price:100,rate:"$100 for all 3 days",save:null,highlight:true,camp:true,desc:"U13–U16 · 2 hours a day"};
+  // 3-Day Training (U13-U16): Mon-Wed Dec 21-23 2026, 3-5 PM, $100 for all 3 days, max 20
+  const WINTER_SESS = {id:"w1",label:"3-Day Training",time:"3:00 PM – 5:30 PM",ageGroup:"U13 – U16",maxPlayers:25};
+  const WINTER_PKG = {id:"winter",name:"3-Day Training · Dec 21–23",sessions:3,price:100,rate:"$100 for all 3 days",save:null,highlight:true,camp:true,desc:"U13–U16 · 2 hours a day"};
   const winterOpen = !isPrivateMode && new Date() < new Date(2026,11,21,15,0);
   function selectWinter(){
     const ds=[21,22,23].map(n=>new Date(2026,11,n));
@@ -701,9 +685,9 @@ function BookPage({spotsLeft,addBooking,addInquiry,bookings,inquiries,isBlocked,
     setSelDates(ds.map(d=>({dk:dKey(d),date:d,sess:WINTER_SESS,dateLabel:fmtDate(d)})));
     setStep(2);
   }
-  // Direct link: laforjafutbol.com/?winter jumps straight to the Winter Session signup
+  // Direct link: laforjafutbol.com/?forge jumps straight to the 3-Day Training signup
   useEffect(()=>{
-    try{ if(/[?&]winter\b/i.test(window.location.search) && winterOpen && step===0) selectWinter(); }catch(e){}
+    try{ if(/[?&](forge|winter)\b/i.test(window.location.search) && winterOpen && step===0) selectWinter(); }catch(e){}
     // eslint-disable-next-line
   },[]);
   const allDates   = isPrivateMode ? getPrivateDates(16) : getDates(16); // 16 weeks of dates
@@ -877,17 +861,23 @@ function BookPage({spotsLeft,addBooking,addInquiry,bookings,inquiries,isBlocked,
             const cap=25, filled=Math.max(0,Math.min(cap,cap-left)), pct=Math.round(filled/cap*100), hot=left>0&&left<=5;
             return(
               <div style={{background:"linear-gradient(135deg,#1f0a05,#141416)",border:`1px solid ${C.red}`,borderRadius:14,padding:"18px 20px",marginBottom:18}}>
-                <div style={{fontSize:9,letterSpacing:3,color:C.red,textTransform:"uppercase",fontFamily:D.body,marginBottom:8,fontWeight:700}}>New · Winter Session · Ages U13–U16</div>
+                <div style={{fontSize:9,letterSpacing:3,color:C.red,textTransform:"uppercase",fontFamily:D.body,marginBottom:8,fontWeight:700}}>New · 3-Day Training · Ages U13–U16</div>
                 <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:14,flexWrap:"wrap"}}>
                   <div style={{flex:1,minWidth:200}}>
                     <div style={{fontSize:20,fontWeight:600,color:C.white,fontFamily:D.display,marginBottom:4}}>Mon · Tue · Wed — Dec 21–23</div>
-                    <div style={{fontSize:11,color:C.textMid,fontFamily:D.body,lineHeight:1.7}}>3:00 – 5:00 PM (arrive by 2:30) · 3 coaches · Max 25 players</div>
+                    <div style={{fontSize:11,color:C.textMid,fontFamily:D.body,lineHeight:1.7}}>3:00 – 5:30 PM (arrive by 2:30) · 3 coaches · Max 25 players</div>
                   </div>
                   <div style={{display:"flex",alignItems:"center",gap:14}}>
                     <div style={{fontSize:30,fontWeight:700,color:C.white,fontFamily:D.display}}>$100</div>
                     <button disabled={full} onClick={selectWinter} style={{background:full?"#2a2a35":`linear-gradient(135deg,${C.red},${C.redDim})`,border:"none",color:C.white,borderRadius:9,padding:"11px 20px",fontSize:10,letterSpacing:2,textTransform:"uppercase",cursor:full?"not-allowed":"pointer",fontFamily:D.body,fontWeight:700,whiteSpace:"nowrap"}}>{full?"Sold Out":"Sign Up →"}</button>
                   </div>
                 </div>
+<div style={{margin:"14px 0 0",border:`2px solid ${C.red}`,borderRadius:10,padding:"14px 14px",textAlign:"center",background:"rgba(255,77,46,0.06)"}}>
+                <div style={{fontSize:26,fontWeight:700,color:C.white,fontFamily:D.display,letterSpacing:1,textTransform:"uppercase",lineHeight:1.1}}>All 3 coaches. Every day.</div>
+                <div style={{display:"flex",justifyContent:"center",gap:"6px 18px",flexWrap:"wrap",marginTop:8,fontSize:11,letterSpacing:2,fontWeight:700,color:C.red,textTransform:"uppercase",fontFamily:D.body}}>
+                  <span>Coach Carlos</span><span>Coach Waldo Jr.</span><span>Coach Waldo Sr.</span>
+                </div>
+              </div>
                 <div style={{marginTop:14,fontFamily:D.body}}>
                   <div style={{fontSize:15,fontWeight:700,color:C.white,fontFamily:D.display,marginBottom:8}}>Three coaches. Three days. No wasted reps.</div>
                   <p style={{margin:"0 0 8px",fontSize:12,color:C.textMid,lineHeight:1.8}}>This isn't a camp where kids stand in lines. It's three days of real work with three coaches on the field: Coach Carlos, Coach Waldo Jr. and Coach Waldo Sr.</p>
@@ -1139,9 +1129,15 @@ function BookPage({spotsLeft,addBooking,addInquiry,bookings,inquiries,isBlocked,
         <div>
           {selPkg?.camp&&(
             <div style={{background:"linear-gradient(135deg,#1f0a05,#141416)",border:`1px solid ${C.red}`,borderRadius:14,padding:"18px 20px",marginBottom:20,fontFamily:D.body}}>
-              <div style={{fontSize:9,letterSpacing:3,color:C.red,textTransform:"uppercase",marginBottom:8,fontWeight:700}}>Winter Session · Ages U13–U16</div>
+              <div style={{fontSize:9,letterSpacing:3,color:C.red,textTransform:"uppercase",marginBottom:8,fontWeight:700}}>3-Day Training · Ages U13–U16</div>
+<div style={{margin:"0 0 12px",border:`2px solid ${C.red}`,borderRadius:10,padding:"14px 14px",textAlign:"center",background:"rgba(255,77,46,0.06)"}}>
+                <div style={{fontSize:26,fontWeight:700,color:C.white,fontFamily:D.display,letterSpacing:1,textTransform:"uppercase",lineHeight:1.1}}>All 3 coaches. Every day.</div>
+                <div style={{display:"flex",justifyContent:"center",gap:"6px 18px",flexWrap:"wrap",marginTop:8,fontSize:11,letterSpacing:2,fontWeight:700,color:C.red,textTransform:"uppercase",fontFamily:D.body}}>
+                  <span>Coach Carlos</span><span>Coach Waldo Jr.</span><span>Coach Waldo Sr.</span>
+                </div>
+              </div>
               <div style={{fontSize:18,fontWeight:600,color:C.white,fontFamily:D.display,marginBottom:4}}>Three coaches. Three days. No wasted reps.</div>
-              <div style={{fontSize:11,color:C.textMid,marginBottom:10}}>Mon–Wed, Dec 21–23 · 3:00–5:00 PM (arrive by 2:30) · $100 for all 3 days</div>
+              <div style={{fontSize:11,color:C.textMid,marginBottom:10}}>Mon–Wed, Dec 21–23 · 3:00–5:30 PM (arrive by 2:30) · $100 for all 3 days</div>
               <p style={{margin:"0 0 8px",fontSize:12,color:C.textMid,lineHeight:1.8}}>This isn't a camp where kids stand in lines. It's three days of real work with three coaches on the field: Coach Carlos, Coach Waldo Jr. and Coach Waldo Sr.</p>
               <p style={{margin:"0 0 8px",fontSize:12,color:C.textMid,lineHeight:1.8}}>We start with individual technique, so every player works on their own touch and details. Then we sharpen their skills and finishing, rep after rep, until it feels natural. We finish every day with open play, where players take everything they just learned and use it freely, the way it happens in a real game.</p>
               <p style={{margin:0,fontSize:12,color:C.white,lineHeight:1.8,fontWeight:600}}>Come ready to work. Leave a better player.</p>
