@@ -52,7 +52,7 @@ function CookiesBanner({setPage}){
 }
 
 export default function App(){
-  const [page,setPage]       = useState("home");
+  const [page,setPage]       = useState(()=>{ try{ return /[?&]winter\b/i.test(window.location.search)?"book":"home"; }catch(e){ return "home"; } });
   const [user,setUser]       = useState(null);
   const [authChecked,setAuthChecked] = useState(false);
   const [bookings,setBookings] = useState([]);
@@ -78,7 +78,7 @@ export default function App(){
     const dayNum =
       Object.keys(DAY_SCHEDULE).find(d=>DAY_SCHEDULE[d].sessions.some(s=>s.id===sessId)) ||
       Object.keys(PRIVATE_SCHEDULE).find(d=>PRIVATE_SCHEDULE[d].sessions.some(s=>s.id===sessId));
-    const max = sessMax(dayNum ? parseInt(dayNum) : 5, sessId);
+    const max = sessId==="w1" ? 25 : sessMax(dayNum ? parseInt(dayNum) : 5, sessId);
     // Private 1-on-1 slots track against inquiries, not bookings
     const isPrivate = PRIVATE_SCHEDULE[dayNum]?.sessions?.some(s=>s.id===sessId);
     if(isPrivate){
@@ -667,6 +667,22 @@ function BookPage({spotsLeft,addBooking,addInquiry,bookings,inquiries,isBlocked,
   },[user]);
 
   const isPrivateMode = bookingType === "private";
+  // Winter Session (U13-U16): Mon-Wed Dec 21-23 2026, 3-5 PM, $100 for all 3 days, max 20
+  const WINTER_SESS = {id:"w1",label:"Winter Session",time:"3:00 PM – 5:00 PM",ageGroup:"U13 – U16",maxPlayers:25};
+  const WINTER_PKG = {id:"winter",name:"Winter Session · Dec 21–23",sessions:3,price:100,rate:"$100 for all 3 days",save:null,highlight:true,camp:true,desc:"U13–U16 · 2 hours a day"};
+  const winterOpen = !isPrivateMode && new Date() < new Date(2026,11,21,15,0);
+  function selectWinter(){
+    const ds=[21,22,23].map(n=>new Date(2026,11,n));
+    setSelPkg(WINTER_PKG);
+    setSelDate(null);setSelSess(null);
+    setSelDates(ds.map(d=>({dk:dKey(d),date:d,sess:WINTER_SESS,dateLabel:fmtDate(d)})));
+    setStep(2);
+  }
+  // Direct link: laforjafutbol.com/?winter jumps straight to the Winter Session signup
+  useEffect(()=>{
+    try{ if(/[?&]winter\b/i.test(window.location.search) && winterOpen && step===0) selectWinter(); }catch(e){}
+    // eslint-disable-next-line
+  },[]);
   const allDates   = isPrivateMode ? getPrivateDates(16) : getDates(16); // 16 weeks of dates
   const activePackages = isPrivateMode ? PRIVATE_PACKAGES : PACKAGES;
   const isPackage  = selPkg && selPkg.sessions > 1;
@@ -832,6 +848,36 @@ function BookPage({spotsLeft,addBooking,addInquiry,bookings,inquiries,isBlocked,
       {step===0&&(
         <div>
           <p style={{fontSize:13,color:C.textMid,fontFamily:D.body,lineHeight:1.9,marginBottom:28}}>{isPrivateMode?"Private 1-on-1 sessions on Saturdays. One coach, one player — built entirely around your game.":"Choose how you want to train. Single session to try it out, or lock in a package for a better rate."}</p>
+          {winterOpen&&(()=>{
+            const left=Math.min(...[21,22,23].map(n=>spotsLeft(dKey(new Date(2026,11,n)),"w1")));
+            const full=left<=0;
+            const cap=25, filled=Math.max(0,Math.min(cap,cap-left)), pct=Math.round(filled/cap*100), hot=left>0&&left<=5;
+            return(
+              <div style={{background:"linear-gradient(135deg,#1f0a05,#141416)",border:`1px solid ${C.red}`,borderRadius:14,padding:"18px 20px",marginBottom:18}}>
+                <div style={{fontSize:9,letterSpacing:3,color:C.red,textTransform:"uppercase",fontFamily:D.body,marginBottom:8,fontWeight:700}}>New · Winter Session · Ages U13–U16</div>
+                <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:14,flexWrap:"wrap"}}>
+                  <div style={{flex:1,minWidth:200}}>
+                    <div style={{fontSize:20,fontWeight:600,color:C.white,fontFamily:D.display,marginBottom:4}}>Mon · Tue · Wed — Dec 21–23</div>
+                    <div style={{fontSize:11,color:C.textMid,fontFamily:D.body,lineHeight:1.7}}>3:00 – 5:00 PM (arrive by 2:30) · Technical training + competitive scrimmages · Max 25 players</div>
+                  </div>
+                  <div style={{display:"flex",alignItems:"center",gap:14}}>
+                    <div style={{fontSize:30,fontWeight:700,color:C.white,fontFamily:D.display}}>$100</div>
+                    <button disabled={full} onClick={selectWinter} style={{background:full?"#2a2a35":`linear-gradient(135deg,${C.red},${C.redDim})`,border:"none",color:C.white,borderRadius:9,padding:"11px 20px",fontSize:10,letterSpacing:2,textTransform:"uppercase",cursor:full?"not-allowed":"pointer",fontFamily:D.body,fontWeight:700,whiteSpace:"nowrap"}}>{full?"Sold Out":"Sign Up →"}</button>
+                  </div>
+                </div>
+                <div style={{marginTop:16}}>
+                  {hot&&<div style={{fontSize:12,letterSpacing:3,fontWeight:700,color:C.red,textTransform:"uppercase",fontFamily:D.body,marginBottom:8}}>🔥 Book now — only {left} spot{left>1?"s":""} left!</div>}
+                  {full&&<div style={{fontSize:12,letterSpacing:3,fontWeight:700,color:C.textMid,textTransform:"uppercase",fontFamily:D.body,marginBottom:8}}>Session full</div>}
+                  <div style={{height:8,borderRadius:6,background:"#2a2a35",overflow:"hidden"}} role="progressbar" aria-valuemin={0} aria-valuemax={cap} aria-valuenow={filled} aria-label="Spots filled">
+                    <div style={{width:`${pct}%`,height:"100%",borderRadius:6,background:hot||full?C.red:`linear-gradient(90deg,${C.silver},${C.red})`,transition:"width .4s"}}/>
+                  </div>
+                  <div style={{display:"flex",justifyContent:"space-between",marginTop:6,fontSize:10,color:C.textMid,fontFamily:D.body}}>
+                    <span>{filled} of {cap} spots filled</span><span>{full?"0":left} left</span>
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
           <div style={{display:"grid",gap:12,marginBottom:24}}>
             {activePackages.map((p,i)=>(
               <div key={i} style={{background:p.highlight?"linear-gradient(135deg,#1a1618,#141416)":C.card,border:p.highlight?`1px solid ${C.silver}44`:`1px solid ${C.cardBorder}`,borderRadius:14,padding:"16px 18px",position:"relative",display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,flexWrap:"wrap"}}>
@@ -1054,7 +1100,7 @@ function BookPage({spotsLeft,addBooking,addInquiry,bookings,inquiries,isBlocked,
           </div>
 
           <div style={{marginTop:22,display:"flex",gap:10}}>
-            <GB onClick={()=>setStep(1)}>← Back</GB>
+            <GB onClick={()=>setStep(selPkg?.camp?0:1)}>← Back</GB>
             <AB onClick={()=>setStep(2)} disabled={!intake.improve||!intake.goals}>Continue →</AB>
           </div>
         </div>
@@ -1170,7 +1216,7 @@ function BookPage({spotsLeft,addBooking,addInquiry,bookings,inquiries,isBlocked,
           </div>
 
           <div style={{display:"flex",gap:10}}>
-            <GB onClick={()=>setStep(1)}>← Back</GB>
+            <GB onClick={()=>setStep(selPkg?.camp?0:1)}>← Back</GB>
             {!STRIPE_ENABLED&&<AB disabled={!canNext2||bookingLoading} onClick={doBook}>{bookingLoading?"Reserving…":"Reserve My Spot →"}</AB>}
           </div>
         </div>
