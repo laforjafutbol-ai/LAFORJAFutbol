@@ -301,7 +301,7 @@ function HomePage({setPage,user,spotsLeft}){
               <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,flexWrap:"wrap"}}>
                 <div>
                   <div style={{fontSize:18,fontWeight:600,color:C.white,fontFamily:D.display}}>Mon · Tue · Wed — Dec 21–23</div>
-                  <div style={{fontSize:11,color:C.textMid,fontFamily:D.body,marginTop:2}}>3:00 – 5:30 PM · $100 for all 3 days</div>
+                  <div style={{fontSize:11,color:C.textMid,fontFamily:D.body,marginTop:2}}>3:00 – 5:30 PM · $100 for all 3 days · Bayview Park, James Island</div>
                 </div>
                 <button disabled={wFull} onClick={goWinter} style={{background:wFull?"#2a2a35":`linear-gradient(135deg,${C.red},${C.redDim})`,border:"none",color:C.white,borderRadius:9,padding:"10px 18px",fontSize:10,letterSpacing:2,textTransform:"uppercase",cursor:wFull?"not-allowed":"pointer",fontFamily:D.body,fontWeight:700,whiteSpace:"nowrap"}}>{wFull?"Sold Out":"Sign Up →"}</button>
               </div>
@@ -865,7 +865,7 @@ function BookPage({spotsLeft,addBooking,addInquiry,bookings,inquiries,isBlocked,
                 <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:14,flexWrap:"wrap"}}>
                   <div style={{flex:1,minWidth:200}}>
                     <div style={{fontSize:20,fontWeight:600,color:C.white,fontFamily:D.display,marginBottom:4}}>Mon · Tue · Wed — Dec 21–23</div>
-                    <div style={{fontSize:11,color:C.textMid,fontFamily:D.body,lineHeight:1.7}}>3:00 – 5:30 PM (arrive by 2:30) · 3 coaches · Max 25 players</div>
+                    <div style={{fontSize:11,color:C.textMid,fontFamily:D.body,lineHeight:1.7}}>3:00 – 5:30 PM (arrive by 2:30) · Bayview Park, James Island · 3 coaches · Max 25 players</div>
                   </div>
                   <div style={{display:"flex",alignItems:"center",gap:14}}>
                     <div style={{fontSize:30,fontWeight:700,color:C.white,fontFamily:D.display}}>$100</div>
@@ -1137,7 +1137,7 @@ function BookPage({spotsLeft,addBooking,addInquiry,bookings,inquiries,isBlocked,
                 </div>
               </div>
               <div style={{fontSize:18,fontWeight:600,color:C.white,fontFamily:D.display,marginBottom:4}}>Three coaches. Three days. No wasted reps.</div>
-              <div style={{fontSize:11,color:C.textMid,marginBottom:10}}>Mon–Wed, Dec 21–23 · 3:00–5:30 PM (arrive by 2:30) · $100 for all 3 days</div>
+              <div style={{fontSize:11,color:C.textMid,marginBottom:10}}>Mon–Wed, Dec 21–23 · 3:00–5:30 PM (arrive by 2:30) · $100 for all 3 days · Bayview Park, James Island</div>
               <p style={{margin:"0 0 8px",fontSize:12,color:C.textMid,lineHeight:1.8}}>This isn't a camp where kids stand in lines. It's three days of real work with three coaches on the field: Coach Carlos, Coach Waldo Jr. and Coach Waldo Sr.</p>
               <p style={{margin:"0 0 8px",fontSize:12,color:C.textMid,lineHeight:1.8}}>We start with individual technique, so every player works on their own touch and details. Then we sharpen their skills and finishing, rep after rep, until it feels natural. We finish every day with open play, where players take everything they just learned and use it freely, the way it happens in a real game.</p>
               <p style={{margin:0,fontSize:12,color:C.white,lineHeight:1.8,fontWeight:600}}>Come ready to work. Leave a better player.</p>
@@ -1284,6 +1284,12 @@ function BookPage({spotsLeft,addBooking,addInquiry,bookings,inquiries,isBlocked,
               {label:"Players",value:`${effectiveCount} player${effectiveCount>1?"s":""}`},
             ]}/>
           )}
+
+          <div style={{background:C.card,border:`1px solid ${C.cardBorder}`,borderRadius:12,padding:"14px 18px",marginBottom:16,textAlign:"left",fontFamily:D.body}}>
+            <div style={{fontSize:9,letterSpacing:3,color:C.silver,textTransform:"uppercase",marginBottom:6}}>Location</div>
+            <div style={{fontSize:15,color:C.white,fontFamily:D.display,fontWeight:600}}>Bayview Park · James Island, SC</div>
+            {selPkg?.camp&&<div style={{fontSize:11,color:C.textMid,marginTop:4,lineHeight:1.7}}>Arrive by 2:30 PM · Training runs 3:00 – 5:30 PM · All 3 coaches on the field</div>}
+          </div>
 
           {isPrivateMode&&intake.improve&&(
             <div style={{background:"#0a0a10",border:`1px solid ${C.silver}22`,borderRadius:12,padding:"16px 20px",marginBottom:16}}>
