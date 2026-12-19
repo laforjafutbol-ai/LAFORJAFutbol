@@ -840,6 +840,29 @@ export function Dashboard({bookings,inquiries,confirmBooking,removeBooking,sendR
 }
 
 // ── UPCOMING ROW — slim, tap to expand ────────────────────
+
+// ── 1-ON-1 INTAKE (what the parent/player filled out when booking) ──
+function IntakeBlock({s}){
+  const k=s&&s.intake;
+  if(!k) return null;
+  const row=(label,val)=>val?(<div style={{display:"flex",gap:6,fontSize:10,fontFamily:D.body,lineHeight:1.5}}><span style={{color:C.textDim,minWidth:74,flexShrink:0}}>{label}</span><span style={{color:C.white,flex:1}}>{val}</span></div>):null;
+  const bar=(label,v)=>(v||v===0)?(<div style={{fontSize:10,fontFamily:D.body,color:C.silver}}>{label}: <b style={{color:C.white}}>{v}</b>/10</div>):null;
+  return(
+    <div style={{marginTop:6,padding:"10px 11px",borderRadius:9,background:"#14110d",border:"1px solid #ff4d2e33",display:"flex",flexDirection:"column",gap:4}}>
+      <div style={{fontSize:8,letterSpacing:"0.2em",color:"#ff4d2e",fontFamily:D.body,fontWeight:700,marginBottom:2}}>1-ON-1 INTAKE</div>
+      {row("Position",k.position)}
+      {row("Age",k.age)}
+      {row("Team",k.team)}
+      {row("Dominant foot",k.foot)}
+      {Array.isArray(k.focus)&&k.focus.length>0&&row("Focus areas",k.focus.join(", "))}
+      {row("Wants to improve",k.improve)}
+      {row("Goals",k.goals)}
+      {row("Injuries",k.injuries)}
+      {(k.firstTouch||k.shooting||k.weakFoot)&&(<div style={{display:"flex",gap:12,flexWrap:"wrap",marginTop:2}}>{bar("First touch",k.firstTouch)}{bar("Shooting",k.shooting)}{bar("Weak foot",k.weakFoot)}</div>)}
+    </div>
+  );
+}
+
 function UpcomingRow({s,confirmBooking,setReminderModal,setRescheduleItem,setReschedDate,setReschedSess,openAction}){
   const [open,setOpen] = useState(false);
   const accent = s.status==="confirmed"?C.green:s.status==="awaiting_payment"?"#c9a84c":s.status==="pending"?C.silver:C.silverDark;
@@ -874,6 +897,7 @@ function UpcomingRow({s,confirmBooking,setReminderModal,setRescheduleItem,setRes
               </div>
             )}
             {s.notes&&<span style={{fontSize:9,color:C.textMid,fontFamily:D.body,fontStyle:"italic"}}>📋 {s.notes}</span>}
+            <IntakeBlock s={s}/>
             {s.coachNote&&<span style={{fontSize:9,color:C.silver,fontFamily:D.body,fontStyle:"italic"}}>📝 {s.coachNote}</span>}
             {s.paymentMethod==="cash"&&<span style={{fontSize:9,color:"#c9a84c",fontFamily:D.body}}>💵 Cash payment</span>}
           </div>
@@ -931,6 +955,7 @@ function PlayerCard({s,onAction,onConfirm,onReminder}){
               </div>
             )}
             {s.notes&&<span style={{fontSize:9,color:C.textMid,fontFamily:D.body,fontStyle:"italic"}}>📋 {s.notes}</span>}
+            <IntakeBlock s={s}/>
             {s.coachNote&&<span style={{fontSize:9,color:C.silver,fontFamily:D.body,fontStyle:"italic"}}>📝 {s.coachNote}</span>}
           </div>
           <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>
