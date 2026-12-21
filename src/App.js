@@ -84,6 +84,7 @@ export default function App(){
     if(isPrivate){
       return max - inquiries.filter(i=>i.dateKey===dateKey&&i.sessId===sessId&&i.status!=="cancelled"&&i.status!=="removed").length;
     }
+    if(sessId==="w1") return max - bookings.filter(b=>b.dateKey===dateKey&&b.sessId===sessId&&b.status!=="cancelled"&&b.status!=="removed").reduce((n,b)=>n+(b.count||1),0);
     return max - bookings.filter(b=>b.dateKey===dateKey&&b.sessId===sessId&&b.status!=="cancelled"&&b.status!=="removed").length;
   }
   function isBlocked(dateKey,sessId){
@@ -263,7 +264,7 @@ function EmberCanvas(){
 
 // ── HOME PAGE ─────────────────────────────────────────────
 function HomePage({setPage,user,spotsLeft}){
-  const winterOpen = new Date() < new Date(2026,11,21,15,0);
+  const winterOpen = false && new Date() < new Date(2026,11,21,15,0);
   const wLeft = Math.min(...[21,22,23].map(n=>spotsLeft(dKey(new Date(2026,11,n)),"w1")));
   const wFilled = Math.max(0,Math.min(25,25-wLeft)), wHot = wLeft>0&&wLeft<=5, wFull = wLeft<=0;
   function goWinter(){ try{ window.history.replaceState(null,"","/?forge"); }catch(e){} setPage("book"); }
@@ -301,7 +302,7 @@ function HomePage({setPage,user,spotsLeft}){
               <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,flexWrap:"wrap"}}>
                 <div>
                   <div style={{fontSize:18,fontWeight:600,color:C.white,fontFamily:D.display}}>Mon · Tue · Wed — Dec 21–23</div>
-                  <div style={{fontSize:11,color:C.textMid,fontFamily:D.body,marginTop:2}}>3:00 – 5:30 PM · $100 for all 3 days · Bayview Park, James Island</div>
+                  <div style={{fontSize:11,color:C.textMid,fontFamily:D.body,marginTop:2}}>3:00 – 5:30 PM · $100 for all 3 days · Bayview Complex, James Island</div>
                 </div>
                 <button disabled={wFull} onClick={goWinter} style={{background:wFull?"#2a2a35":`linear-gradient(135deg,${C.red},${C.redDim})`,border:"none",color:C.white,borderRadius:9,padding:"10px 18px",fontSize:10,letterSpacing:2,textTransform:"uppercase",cursor:wFull?"not-allowed":"pointer",fontFamily:D.body,fontWeight:700,whiteSpace:"nowrap"}}>{wFull?"Sold Out":"Sign Up →"}</button>
               </div>
@@ -468,7 +469,7 @@ function HomePage({setPage,user,spotsLeft}){
           </div>
           <div style={{display:"grid",gap:8,maxWidth:680,margin:"0 auto",padding:"0 4px"}}>
             {[
-              {q:"What age can my player train?",a:"U9 and up. Group sessions (The Furnace) run Monday, Wednesday, and Friday at two times — 3:00–4:15 PM and 4:30–5:45 PM at Bayview Park. Private 1-on-1 sessions (The Tempering) are on Saturdays. Groups are capped at 5 players so every player gets individual attention."},
+              {q:"What age can my player train?",a:"U9 and up. Group sessions (The Furnace) run Monday, Wednesday, and Friday at two times — 3:00–4:15 PM and 4:30–5:45 PM at Bayview Complex. Private 1-on-1 sessions (The Tempering) are on Saturdays. Groups are capped at 5 players so every player gets individual attention."},
               {q:"What if it rains?",a:"Light rain we train. Lightning or severe weather we reschedule at no charge."},
               {q:"Is this a fitness or conditioning program?",a:"No. La Forja is purely technical training — ball work, decision making, and game situations. If your player needs fitness training this is not the right program. If they need to be better on the ball, this is exactly where they should be."},
               {q:"Can I reschedule?",a:"Yes — log into your account and reschedule directly to any open slot that matches your age group. No approval needed."},
@@ -487,8 +488,8 @@ function HomePage({setPage,user,spotsLeft}){
           <div style={{fontSize:28}}>📍</div>
           <div style={{flex:1}}>
             <div style={{fontSize:8,letterSpacing:4,color:C.textDim,textTransform:"uppercase",marginBottom:4,fontFamily:D.body}}>Location</div>
-            <div style={{fontSize:17,color:C.white,fontFamily:D.display,fontWeight:600,marginBottom:4}}>Bayview Park · James Island, SC</div>
-            <div style={{fontSize:11,color:C.textDim,fontFamily:D.body}}>Mon · Wed · Fri (Group) · Saturday (Private 1-on-1) · 3:00–4:15 PM & 4:30–5:45 PM · Bayview Park, James Island.</div>
+            <div style={{fontSize:17,color:C.white,fontFamily:D.display,fontWeight:600,marginBottom:4}}>Bayview Complex · James Island, SC</div>
+            <div style={{fontSize:11,color:C.textDim,fontFamily:D.body}}>Mon · Wed · Fri (Group) · Saturday (Private 1-on-1) · 3:00–4:15 PM & 4:30–5:45 PM · Bayview Complex, James Island.</div>
           </div>
           <a href="https://maps.google.com/?q=Bayview+Park+James+Island+SC" target="_blank" rel="noopener noreferrer" style={{background:"transparent",border:`1px solid ${C.silver}33`,color:C.silver,borderRadius:8,padding:"10px 18px",fontSize:9,letterSpacing:2,textTransform:"uppercase",cursor:"pointer",fontFamily:D.body,textDecoration:"none"}}>Directions →</a>
         </div>
@@ -677,7 +678,7 @@ function BookPage({spotsLeft,addBooking,addInquiry,bookings,inquiries,isBlocked,
   // 3-Day Training (U13-U16): Mon-Wed Dec 21-23 2026, 3-5 PM, $100 for all 3 days, max 20
   const WINTER_SESS = {id:"w1",label:"3-Day Training",time:"3:00 PM – 5:30 PM",ageGroup:"U13 – U16",maxPlayers:25};
   const WINTER_PKG = {id:"winter",name:"3-Day Training · Dec 21–23",sessions:3,price:100,rate:"$100 for all 3 days",save:null,highlight:true,camp:true,desc:"U13–U16 · 2 hours a day"};
-  const winterOpen = !isPrivateMode && new Date() < new Date(2026,11,21,15,0);
+  const winterOpen = false && !isPrivateMode && new Date() < new Date(2026,11,21,15,0);
   function selectWinter(){
     const ds=[21,22,23].map(n=>new Date(2026,11,n));
     setSelPkg(WINTER_PKG);
@@ -865,7 +866,7 @@ function BookPage({spotsLeft,addBooking,addInquiry,bookings,inquiries,isBlocked,
                 <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:14,flexWrap:"wrap"}}>
                   <div style={{flex:1,minWidth:200}}>
                     <div style={{fontSize:20,fontWeight:600,color:C.white,fontFamily:D.display,marginBottom:4}}>Mon · Tue · Wed — Dec 21–23</div>
-                    <div style={{fontSize:11,color:C.textMid,fontFamily:D.body,lineHeight:1.7}}>3:00 – 5:30 PM (arrive by 2:30) · Bayview Park, James Island · 3 coaches · Max 25 players</div>
+                    <div style={{fontSize:11,color:C.textMid,fontFamily:D.body,lineHeight:1.7}}>3:00 – 5:30 PM (arrive by 2:30) · Bayview Complex, James Island · 3 coaches · Max 25 players</div>
                   </div>
                   <div style={{display:"flex",alignItems:"center",gap:14}}>
                     <div style={{fontSize:30,fontWeight:700,color:C.white,fontFamily:D.display}}>$100</div>
@@ -1137,7 +1138,7 @@ function BookPage({spotsLeft,addBooking,addInquiry,bookings,inquiries,isBlocked,
                 </div>
               </div>
               <div style={{fontSize:18,fontWeight:600,color:C.white,fontFamily:D.display,marginBottom:4}}>Three coaches. Three days. No wasted reps.</div>
-              <div style={{fontSize:11,color:C.textMid,marginBottom:10}}>Mon–Wed, Dec 21–23 · 3:00–5:30 PM (arrive by 2:30) · $100 for all 3 days · Bayview Park, James Island</div>
+              <div style={{fontSize:11,color:C.textMid,marginBottom:10}}>Mon–Wed, Dec 21–23 · 3:00–5:30 PM (arrive by 2:30) · $100 for all 3 days · Bayview Complex, James Island</div>
               <p style={{margin:"0 0 8px",fontSize:12,color:C.textMid,lineHeight:1.8}}>This isn't a camp where kids stand in lines. It's three days of real work with three coaches on the field: Coach Carlos, Coach Waldo Jr. and Coach Waldo Sr.</p>
               <p style={{margin:"0 0 8px",fontSize:12,color:C.textMid,lineHeight:1.8}}>We start with individual technique, so every player works on their own touch and details. Then we sharpen their skills and finishing, rep after rep, until it feels natural. We finish every day with open play, where players take everything they just learned and use it freely, the way it happens in a real game.</p>
               <p style={{margin:0,fontSize:12,color:C.white,lineHeight:1.8,fontWeight:600}}>Come ready to work. Leave a better player.</p>
@@ -1287,7 +1288,7 @@ function BookPage({spotsLeft,addBooking,addInquiry,bookings,inquiries,isBlocked,
 
           <div style={{background:C.card,border:`1px solid ${C.cardBorder}`,borderRadius:12,padding:"14px 18px",marginBottom:16,textAlign:"left",fontFamily:D.body}}>
             <div style={{fontSize:9,letterSpacing:3,color:C.silver,textTransform:"uppercase",marginBottom:6}}>Location</div>
-            <div style={{fontSize:15,color:C.white,fontFamily:D.display,fontWeight:600}}>Bayview Park · James Island, SC</div>
+            <div style={{fontSize:15,color:C.white,fontFamily:D.display,fontWeight:600}}>Bayview Complex · James Island, SC</div>
             {selPkg?.camp&&<div style={{fontSize:11,color:C.textMid,marginTop:4,lineHeight:1.7}}>Arrive by 2:30 PM · Training runs 3:00 – 5:30 PM · All 3 coaches on the field</div>}
           </div>
 
