@@ -238,6 +238,11 @@ export function Dashboard({bookings,inquiries,confirmBooking,removeBooking,sendR
           const paidPlayers = camp.filter(s=>s.dateKey===firstDay&&s.status==="confirmed").reduce((n,s)=>n+(s.count||1),0);
           const pct = Math.min(100,Math.round(players/25*100));
           const dayOf = ts => ts && (Date.now()-new Date(ts).getTime() < 86400000);
+          if(regs.length===0) return null;
+          const cancelDocs=async(docs,label)=>{
+            if(!window.confirm("Cancel "+label+"? This removes it from the camp count. Refund the payment separately in Stripe.")) return;
+            for(const d of docs){ await removeBooking(d.id, d._coll||"bookings"); }
+          };
           return(
             <div style={{background:"linear-gradient(135deg,#1f0a05,#141416)",border:`1px solid ${C.red}`,borderRadius:12,padding:"16px 18px",marginBottom:20}}>
               <div style={{display:"flex",justifyContent:"space-between",alignItems:"baseline",flexWrap:"wrap",gap:8,marginBottom:10}}>
@@ -262,10 +267,12 @@ export function Dashboard({bookings,inquiries,confirmBooking,removeBooking,sendR
                     <div style={{display:"flex",alignItems:"center",gap:10}}>
                       <span style={{fontSize:10,color:C.textMid,fontFamily:D.body}}>{r.count} player{r.count>1?"s":""}</span>
                       <span style={{fontSize:9,letterSpacing:1,fontWeight:700,textTransform:"uppercase",fontFamily:D.body,padding:"3px 9px",borderRadius:6,color:r.paid?C.green:"#c9a84c",border:`1px solid ${r.paid?C.green:"#c9a84c"}55`}}>{r.paid?(r.method==="cash"?"Cash":"Paid"):"Awaiting payment"}</span>
+                      <button onClick={()=>cancelDocs(r.docs,(r.name||"this sign-up")+"'s sign-up")} style={{background:"transparent",border:`1px solid ${C.cardBorder}`,borderRadius:6,padding:"3px 9px",color:C.textDim,fontSize:9,cursor:"pointer",fontFamily:D.body}}>Cancel</button>
                     </div>
                   </div>
                 ))}
               </div>
+              <button onClick={()=>cancelDocs(camp,"ALL "+regs.length+" 3-Day Training sign-ups")} style={{marginTop:12,width:"100%",background:"transparent",border:`1px solid ${C.red}66`,borderRadius:8,padding:"10px",color:C.red,fontSize:10,letterSpacing:2,textTransform:"uppercase",cursor:"pointer",fontFamily:D.body,fontWeight:700}}>Cancel all sign-ups and remove this</button>
             </div>
           );
         })()}
